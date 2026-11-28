@@ -66,7 +66,19 @@ export const EndCard: React.FC<Props> = ({ backgroundSrc, paintingSrc, startFram
             transform: `translateX(-50%) scale(${paintingScale})`,
           }}
         >
-          <Img src={paintingSrc} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              padding: px(10),
+              background: 'linear-gradient(135deg, #4d3119 0%, #2e1d0f 60%, #241509 100%)',
+              boxShadow: `0 ${px(14)}px ${px(30)}px rgba(0,0,0,0.5)`,
+            }}
+          >
+            <div style={{ width: '100%', height: '100%', padding: px(4), background: '#0d0a08' }}>
+              <Img src={paintingSrc} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+          </div>
         </div>
 
         <div

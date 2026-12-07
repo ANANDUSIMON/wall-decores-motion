@@ -23,8 +23,12 @@ on:
         description: Prosody/quality knob (lower if mispronunciations appear)
         required: false
         default: "0.9"
+      prompt_duration:
+        description: Seconds of reference audio to read for cloning (longer = better tone/cadence match)
+        required: false
+        default: "7"
       return_smooth:
-        description: Set true if output sounds metallic/robotic
+        description: Set true if output sounds metallic/robotic (leave false to keep natural jitter/shimmer)
         required: false
         default: "false"
 
@@ -78,6 +82,7 @@ jobs:
             --num-steps "${{ inputs.num_steps }}" \
             --t-shift "${{ inputs.t_shift }}" \
             --speed "${{ inputs.speed }}" \
+            --prompt-duration "${{ inputs.prompt_duration }}" \
             $( [ "${{ inputs.return_smooth }}" = "true" ] && echo --return-smooth )
 
       - uses: actions/upload-artifact@v4

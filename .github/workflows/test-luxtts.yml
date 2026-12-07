@@ -1,0 +1,81 @@
+name: Test LuxTTS voice clone (Wall Decores scripts)
+
+on:
+  workflow_dispatch:
+    inputs:
+      reference_audio:
+        description: Repo-relative path to the reference voice clip to clone (3-10s, clean audio)
+        required: false
+        default: public/audio/vo.mp3
+      scripts_file:
+        description: Repo-relative JSON file of {name text} to generate
+        required: false
+        default: scripts/voiceover/wall-decores-scripts.json
+      speed:
+        description: Speaking speed (lower = slower)
+        required: false
+        default: "0.97"
+      num_steps:
+        description: Sampling steps (3-4 = fast, 6-8 = higher quality, slower)
+        required: false
+        default: "4"
+      t_shift:
+        description: Prosody/quality knob (lower if mispronunciations appear)
+        required: false
+        default: "0.9"
+      return_smooth:
+        description: Set true if output sounds metallic/robotic
+        required: false
+        default: "false"
+
+jobs:
+  test-luxtts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Clone LuxTTS
+        run: |
+          git clone --depth 1 https://github.com/ysharma3501/LuxTTS.git /tmp/LuxTTS
+
+      - name: Install LuxTTS + deps
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r /tmp/LuxTTS/requirements.txt
+          pip install soundfile
+          # Make the cloned repo's zipvoice package importable
+          echo "/tmp/LuxTTS" >> "$GITHUB_PATH"
+          echo "PYTHONPATH=/tmp/LuxTTS:$PYTHONPATH" >> "$GITHUB_ENV"
+
+      - name: Convert reference to WAV if needed (LuxTTS expects a clean PCM wav)
+        run: |
+          mkdir -p /tmp/ref
+          REF="${{ inputs.reference_audio }}"
+          if [[ "$REF" == *.mp3 ]]; then
+            ffmpeg -v error -y -i "$REF" -ar 48000 -ac 1 /tmp/ref/reference.wav
+          else
+            cp "$REF" /tmp/ref/reference.wav
+          fi
+
+      - name: Generate (CPU — no GPU on hosted runners, LuxTTS is documented near-realtime on CPU)
+        run: |
+          python3 scripts/voiceover/luxtts_generate.py \
+            --ref /tmp/ref/reference.wav \
+            --scripts "${{ inputs.scripts_file }}" \
+            --out-dir out/luxtts-test \
+            --device cpu \
+            --threads 4 \
+            --num-steps "${{ inputs.num_steps }}" \
+            --t-shift "${{ inputs.t_shift }}" \
+            --speed "${{ inputs.speed }}" \
+            $( [ "${{ inputs.return_smooth }}" = "true" ] && echo --return-smooth )
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luxtts-wall-decores-test
+          path: out/luxtts-test/
+          retention-days: 14

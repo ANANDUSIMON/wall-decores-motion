@@ -5,6 +5,7 @@
  * Usage:
  *   node scripts/voiceover/generate.mjs --text "Line to speak" --voice af_heart
  *   node scripts/voiceover/generate.mjs --file script.txt --voice bm_george --preset broadcast
+ *   node scripts/voiceover/generate.mjs --file script.txt --voice af_heart --preset human  # tuned to a real VO reference
  *   node scripts/voiceover/generate.mjs --file script.txt --voice af_heart --voice2 af_bella --blend 0.3
  *   node scripts/voiceover/generate.mjs --file script.txt --raw   # skip mastering
  */
@@ -66,6 +67,31 @@ const PRESETS = {
     echo: null,
     loudnorm: "loudnorm=I=-16:TP=-1.5:LRA=5",
   },
+  // Tuned against a real reel VO reference (ThisOrThis, Dec 2026): that
+  // clip measured ~87% of its spectral energy below 1kHz (vs Kokoro's
+  // flatter default tilt), natural jitter/shimmer (2-8%+ — don't smooth
+  // it away), ~5-6 semitones of pitch movement, and a tight ~3dB final
+  // loudness range. Pushes the warm tilt further, rolls off air/clarity
+  // harder, and adds a very low-depth chorus stage purely to break up
+  // Kokoro's too-perfect periodicity (real voices are never phase-locked
+  // sample to sample) — not an audible doubling effect, a humanizer.
+  human: {
+    eq: [
+      "highpass=f=65:poles=2",
+      "equalizer=f=4500:t=q:w=1.2:g=-2",
+      "equalizer=f=350:t=q:w=0.9:g=1",
+      "equalizer=f=200:t=q:w=0.8:g=3",
+      "highshelf=f=7000:g=-2.5",
+    ],
+    compressor: "acompressor=threshold=-12dB:ratio=1.5:attack=20:release=300:knee=6dB",
+    echo: "aecho=0.8:0.88:15|25:0.12|0.08",
+    // Single-voice, short-delay, slow-rate, low-depth chorus: enough to
+    // de-correlate the waveform's artificial regularity, not enough to
+    // be heard as a chorus/doubling effect. Keep depth/rate low — turning
+    // this up reads as warble, not warmth.
+    humanize: "chorus=0.6:0.9:40:0.25:0.2:1.5",
+    loudnorm: "loudnorm=I=-16:TP=-1.5:LRA=6",
+  },
 };
 
 function buildFilterChain(presetName) {
@@ -73,7 +99,13 @@ function buildFilterChain(presetName) {
   if (!preset) {
     throw new Error(`Unknown --preset "${presetName}". Choose from: ${Object.keys(PRESETS).join(", ")}`);
   }
-  return [...preset.eq, preset.compressor, ...(preset.echo ? [preset.echo] : []), preset.loudnorm].join(",");
+  return [
+    ...preset.eq,
+    preset.compressor,
+    ...(preset.echo ? [preset.echo] : []),
+    ...(preset.humanize ? [preset.humanize] : []),
+    preset.loudnorm,
+  ].join(",");
 }
 
 function measureLoudness(file) {

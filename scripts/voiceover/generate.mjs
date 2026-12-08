@@ -211,6 +211,26 @@ const tts = await KokoroTTS.from_pretrained(MODEL_ID, {
   device: "cpu",
 });
 
+// Real speech has a real gap between phrases — concatenating chunks with
+// zero silence between them (the previous behavior) reads as rushed/
+// garbled and also leaves nothing for breath insertion to attach to.
+// Longer pause after sentence-ending punctuation, shorter after a comma,
+// with jitter so repeated gaps aren't identical.
+function pauseSecondsFor(text) {
+  const trimmed = text.trim();
+  const last = trimmed[trimmed.length - 1];
+  let base;
+  if (last === "." || last === "!" || last === "?" || trimmed.endsWith("…")) {
+    base = 0.32;
+  } else if (last === ",") {
+    base = 0.14;
+  } else {
+    base = 0.22;
+  }
+  const jitter = (Math.random() - 0.5) * 0.12; // +-60ms
+  return Math.max(0.05, base + jitter);
+}
+
 async function synthesize(voice) {
   const splitter = new TextSplitterStream();
   splitter.push(script);
@@ -222,17 +242,22 @@ async function synthesize(voice) {
   // pacing (pauses, intonation) stays natural instead of one long run.
   for await (const { text, audio } of tts.stream(splitter, { voice, speed })) {
     console.log(`  [${voice}] "${text}"`);
-    chunks.push(audio.audio);
+    chunks.push({ samples: audio.audio, pauseAfter: pauseSecondsFor(text) });
     samplingRate ??= audio.sampling_rate;
   }
 
-  const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const gapSamples = chunks.map((c) => Math.round(c.pauseAfter * samplingRate));
+  const totalLength =
+    chunks.reduce((sum, c) => sum + c.samples.length, 0) +
+    gapSamples.slice(0, -1).reduce((sum, n) => sum + n, 0); // no trailing gap after the last chunk
+
   const combined = new Float32Array(totalLength);
   let offset = 0;
-  for (const chunk of chunks) {
-    combined.set(chunk, offset);
-    offset += chunk.length;
-  }
+  chunks.forEach((chunk, i) => {
+    combined.set(chunk.samples, offset);
+    offset += chunk.samples.length;
+    if (i < chunks.length - 1) offset += gapSamples[i]; // leaves zeros (silence) in place
+  });
   return { samples: combined, samplingRate };
 }
 

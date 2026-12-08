@@ -56,9 +56,16 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
-      # ffmpeg ships preinstalled on ubuntu-latest runners — the mastering
-      # pass (and voice blending, when voice2 is set) in generate.mjs needs
-      # it on PATH, nothing to install here.
+      # Despite older assumptions, ffmpeg is NOT reliably preinstalled /
+      # on PATH on hosted ubuntu-latest runners — install it explicitly.
+      # generate.mjs needs it for mastering, breath insertion, and voice
+      # blending (when voice2 is set).
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+
       - name: Generate voiceover (mastered + raw)
         id: generate
         run: |

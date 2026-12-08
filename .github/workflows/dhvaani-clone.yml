@@ -5,7 +5,7 @@ on:
       variants:
         required: false
         default: '[{"name":"V1","prompt":[3],"guidance":1.0,"t_shift":0.5,"steps":16},{"name":"V2","prompt":[3],"guidance":2.0,"t_shift":0.5,"steps":16},{"name":"V3","prompt":[3],"guidance":1.0,"t_shift":0.9,"steps":16},{"name":"V4","prompt":[1,2],"guidance":1.0,"t_shift":0.5,"steps":16}]'
-      tests: { required: false, default: "0,5,7" }
+      tests: { required: false, default: "7,5,0" }
       all_lines: { required: false, default: "false" }
       run_tag: { required: false, default: tune1 }
 permissions:
@@ -29,6 +29,7 @@ jobs:
           pip install -q -r /tmp/dhvaani/requirements.txt
       - name: Run
         run: |
+          (while true; do echo "[mem] $(free -m | awk 'NR==2{print $3"MB used / "$2"MB"}')"; sleep 10; done) &
           EXTRA=""; if [ "${{ inputs.all_lines }}" = "true" ]; then EXTRA="--all-lines"; fi
           python3 scripts/voiceover/dhvaani_clone.py --ref public/audio/refs/mal-ref-full.wav --chunks scripts/voiceover/ml-ref-chunks.json \
             --variants '${{ inputs.variants }}' --tests "${{ inputs.tests }}" $EXTRA --out-dir "public/audio/dhvaani/${{ inputs.run_tag }}"

@@ -1,0 +1,114 @@
+[
+ {
+  "name": "l00",
+  "target_s": 3.87,
+  "natural_raw_s": 2.592,
+  "speed": 0.5,
+  "raw_s": 12.267,
+  "final_s": 11.687
+ },
+ {
+  "name": "l01",
+  "target_s": 7.07,
+  "natural_raw_s": 3.477,
+  "speed": 0.5064,
+  "raw_s": 13.76,
+  "final_s": 12.37
+ },
+ {
+  "name": "l02",
+  "target_s": 5.505,
+  "natural_raw_s": 3.915,
+  "speed": 0.5977,
+  "raw_s": 11.307,
+  "final_s": 9.917
+ },
+ {
+  "name": "l03",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l04",
+  "target_s": 6.52,
+  "natural_raw_s": 3.637,
+  "speed": 0.5152,
+  "raw_s": 13.717,
+  "final_s": 12.727
+ },
+ {
+  "name": "l05",
+  "target_s": 3.84,
+  "natural_raw_s": 0.832,
+  "speed": 0.5,
+  "raw_s": 8.747,
+  "final_s": 7.147
+ },
+ {
+  "name": "l06",
+  "target_s": 4.69,
+  "natural_raw_s": 2.869,
+  "speed": 0.5,
+  "raw_s": 12.811,
+  "final_s": 12.261
+ },
+ {
+  "name": "l07",
+  "target_s": 4.53,
+  "natural_raw_s": 2.315,
+  "speed": 0.5,
+  "raw_s": 11.712,
+  "final_s": 11.012
+ },
+ {
+  "name": "l08",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l09",
+  "target_s": 5.145,
+  "natural_raw_s": 2.763,
+  "speed": 0.5,
+  "raw_s": 12.597,
+  "final_s": 11.397
+ },
+ {
+  "name": "l10",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l11",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l12",
+  "target_s": 4.52,
+  "natural_raw_s": 2.645,
+  "speed": 0.5,
+  "raw_s": 12.373,
+  "final_s": 11.203
+ },
+ {
+  "name": "l13",
+  "target_s": 4.5,
+  "natural_raw_s": 1.333,
+  "speed": 0.5,
+  "raw_s": 9.739,
+  "final_s": 7.759
+ },
+ {
+  "name": "l14",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l15",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l16",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l17",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ }
+]

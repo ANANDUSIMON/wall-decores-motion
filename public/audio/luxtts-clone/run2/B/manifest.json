@@ -1,0 +1,78 @@
+[
+ {
+  "name": "l00",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l01",
+  "target_s": 7.07,
+  "natural_raw_s": 1.984,
+  "speed": 0.5,
+  "raw_s": 15.733,
+  "final_s": 15.133
+ },
+ {
+  "name": "l02",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l03",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l04",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l05",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l06",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l07",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l08",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l09",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l10",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l11",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l12",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l13",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l14",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l15",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l16",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "l17",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ }
+]

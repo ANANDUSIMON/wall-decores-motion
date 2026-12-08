@@ -1,0 +1,41 @@
+name: DhVaani clone tuning
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        required: false
+        default: '[{"name":"V1","prompt":[3],"guidance":1.0,"t_shift":0.5,"steps":16},{"name":"V2","prompt":[3],"guidance":2.0,"t_shift":0.5,"steps":16},{"name":"V3","prompt":[3],"guidance":1.0,"t_shift":0.9,"steps":16},{"name":"V4","prompt":[1,2],"guidance":1.0,"t_shift":0.5,"steps":16}]'
+      tests: { required: false, default: "0,5,7" }
+      all_lines: { required: false, default: "false" }
+      run_tag: { required: false, default: tune1 }
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install
+        env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q huggingface_hub
+          python3 -c "import os; from huggingface_hub import snapshot_download; snapshot_download('ARTPARK-IISc/DhVaani-0.5', local_dir='/tmp/dhvaani', token=''.join(os.environ['HF_TOKEN'].split()))"
+          pip install -q torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q soundfile transformers tensorboard pydub
+          pip install -q -r /tmp/dhvaani/requirements.txt
+      - name: Run
+        run: |
+          EXTRA=""; if [ "${{ inputs.all_lines }}" = "true" ]; then EXTRA="--all-lines"; fi
+          python3 scripts/voiceover/dhvaani_clone.py --ref public/audio/refs/mal-ref-full.wav --chunks scripts/voiceover/ml-ref-chunks.json \
+            --variants '${{ inputs.variants }}' --tests "${{ inputs.tests }}" $EXTRA --out-dir "public/audio/dhvaani/${{ inputs.run_tag }}"
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f "public/audio/dhvaani/${{ inputs.run_tag }}" || true
+          git commit -m "DhVaani tuning outputs ${{ inputs.run_tag }}" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

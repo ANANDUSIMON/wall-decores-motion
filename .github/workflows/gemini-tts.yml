@@ -1,0 +1,32 @@
+name: Gemini TTS (Google AI Studio)
+on:
+  workflow_dispatch:
+    inputs:
+      lines_file: { required: false, default: scripts/voiceover/room-40s-ml-lines.json }
+      voice: { required: false, default: Kore }
+      model: { required: false, default: gemini-3.8-flash-tts }
+      style: { required: false, default: "" }
+      run_tag: { required: false, default: gem1 }
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require key
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then echo "::error::Add repo secret GEMINI_API_KEY (Google AI Studio API key)"; exit 1; fi
+      - name: Generate
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          python3 scripts/voiceover/gemini_tts.py --lines "${{ inputs.lines_file }}" --voice "${{ inputs.voice }}" \
+            --model "${{ inputs.model }}" --style "${{ inputs.style }}" --out-dir "public/audio/gemini/${{ inputs.run_tag }}"
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f "public/audio/gemini/${{ inputs.run_tag }}" || true
+          git commit -m "Gemini TTS outputs ${{ inputs.run_tag }}" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

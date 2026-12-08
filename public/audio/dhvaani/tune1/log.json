@@ -1,0 +1,86 @@
+[
+ {
+  "variant": "V1",
+  "chunk": 7,
+  "target": 3.6,
+  "got": 3.5,
+  "speed": 1.028
+ },
+ {
+  "variant": "V1",
+  "chunk": 5,
+  "target": 5.6,
+  "got": 5.23,
+  "speed": 0.773
+ },
+ {
+  "variant": "V1",
+  "chunk": 0,
+  "target": 7.12,
+  "got": 7.02,
+  "speed": 1.025
+ },
+ {
+  "variant": "V2",
+  "chunk": 7,
+  "target": 3.6,
+  "got": 3.5,
+  "speed": 1.028
+ },
+ {
+  "variant": "V2",
+  "chunk": 5,
+  "target": 5.6,
+  "got": 6.49,
+  "speed": 0.595
+ },
+ {
+  "variant": "V2",
+  "chunk": 0,
+  "target": 7.12,
+  "got": 7.02,
+  "speed": 1.025
+ },
+ {
+  "variant": "V3",
+  "chunk": 7,
+  "target": 3.6,
+  "got": 3.5,
+  "speed": 1.028
+ },
+ {
+  "variant": "V3",
+  "chunk": 5,
+  "target": 5.6,
+  "got": 5.13,
+  "speed": 0.716
+ },
+ {
+  "variant": "V3",
+  "chunk": 0,
+  "target": 7.12,
+  "got": 7.02,
+  "speed": 1.025
+ },
+ {
+  "variant": "V4",
+  "chunk": 7,
+  "target": 3.6,
+  "got": 3.44,
+  "speed": 0.847
+ },
+ {
+  "variant": "V4",
+  "chunk": 5,
+  "target": 5.6,
+  "got": 5.12,
+  "speed": 0.544
+ },
+ {
+  "variant": "V4",
+  "chunk": 0,
+  "target": 7.12,
+  "got": 6.93,
+  "speed": 0.844
+ }
+]

@@ -1,0 +1,63 @@
+name: Test DhVaani (Malayalam voice clone)
+on:
+  workflow_dispatch:
+    inputs:
+      ref_audio:
+        description: Reference clip in the repo (3-10s, clean, single speaker)
+        required: false
+        default: public/tot/audio/v2/l01.mp3
+      ref_text:
+        description: EXACT transcript of the reference clip
+        required: false
+        default: "Here's a warm, oat-coloured living room. Lovely light… but that wall? It feels a little empty."
+      lines_file:
+        required: false
+        default: scripts/voiceover/malayalam-test.json
+      run_tag:
+        required: false
+        default: dh1
+permissions:
+  contents: write
+jobs:
+  dhvaani:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: System info
+        run: df -h / | tail -1; free -h | head -2; nproc
+      - name: Require HF token
+        env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "::error::Add a repo secret named HF_TOKEN (Hugging Face read token; accept the DhVaani-0.5 conditions on its model page first)"; exit 1; fi
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Cache HF model
+        uses: actions/cache@v4
+        with: { path: /tmp/dhvaani, key: dhvaani-0.5-v1 }
+      - name: Download model repo (gated)
+        env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
+        run: |
+          pip install -q huggingface_hub
+          python3 -c "from huggingface_hub import snapshot_download; p=snapshot_download('ARTPARK-IISc/DhVaani-0.5', local_dir='/tmp/dhvaani'); print(p)"
+          ls -la /tmp/dhvaani; du -sh /tmp/dhvaani
+      - name: Install deps
+        run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q soundfile transformers
+          if [ -f /tmp/dhvaani/requirements.txt ]; then pip install -q -r /tmp/dhvaani/requirements.txt; fi
+      - name: Prepare reference (24 kHz mono, trimmed to 10s)
+        run: ffmpeg -loglevel error -y -i "${{ inputs.ref_audio }}" -ac 1 -ar 24000 -t 10 /tmp/ref.wav
+      - name: Generate
+        run: |
+          python3 scripts/voiceover/dhvaani_generate.py --model-dir /tmp/dhvaani \
+            --lines "${{ inputs.lines_file }}" --prompt-wav /tmp/ref.wav \
+            --prompt-text "${{ inputs.ref_text }}" --out-dir "public/audio/dhvaani/${{ inputs.run_tag }}"
+      - name: Commit outputs
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "public/audio/dhvaani/${{ inputs.run_tag }}"
+          git commit -m "DhVaani test outputs (${{ inputs.run_tag }})" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

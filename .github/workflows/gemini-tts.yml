@@ -1,32 +1,38 @@
-name: Gemini TTS (Google AI Studio)
+name: Gemini TTS voiceover
 on:
   workflow_dispatch:
     inputs:
       lines_file: { required: false, default: scripts/voiceover/room-40s-ml-lines.json }
-      voice: { required: false, default: Kore }
+      voices: { required: false, default: "Kore,Aoede,Leda" }
       model: { required: false, default: gemini-3.8-flash-tts }
-      style: { required: false, default: "" }
-      run_tag: { required: false, default: gem1 }
+      style: { required: false, default: "Warm, calm, confident narration for a premium handcrafted art brand. Unhurried, natural pauses." }
+      list_voices: { required: false, default: "false" }
+      run_tag: { required: false, default: g1 }
 permissions:
   contents: write
 jobs:
   go:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
       - name: Require key
         env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then echo "::error::Add repo secret GEMINI_API_KEY (Google AI Studio API key)"; exit 1; fi
-      - name: Generate
+          if [ -z "$GEMINI_API_KEY" ]; then echo "::error::Add repo secret GEMINI_API_KEY (Google AI Studio key)"; exit 1; fi
+      - run: pip install -q -U "google-genai>=2.25.0"
+      - name: Run
         env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
         run: |
-          python3 scripts/voiceover/gemini_tts.py --lines "${{ inputs.lines_file }}" --voice "${{ inputs.voice }}" \
+          if [ "${{ inputs.list_voices }}" = "true" ]; then python3 scripts/voiceover/gemini_tts.py --list-voices; exit 0; fi
+          python3 scripts/voiceover/gemini_tts.py --lines "${{ inputs.lines_file }}" --voices "${{ inputs.voices }}" \
             --model "${{ inputs.model }}" --style "${{ inputs.style }}" --out-dir "public/audio/gemini/${{ inputs.run_tag }}"
       - name: Commit
         if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -f "public/audio/gemini/${{ inputs.run_tag }}" || true
+          git add -f "public/audio/gemini/${{ inputs.run_tag }}" 2>/dev/null || true
           git commit -m "Gemini TTS outputs ${{ inputs.run_tag }}" || exit 0
           git pull --rebase origin main && git push origin HEAD:main

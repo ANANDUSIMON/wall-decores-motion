@@ -46,7 +46,7 @@ jobs:
       - name: Install deps
         run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q soundfile transformers
+          pip install -q soundfile transformers tensorboard
           if [ -f /tmp/dhvaani/requirements.txt ]; then pip install -q -r /tmp/dhvaani/requirements.txt; fi
       - name: Prepare reference (24 kHz mono, trimmed to 10s)
         run: ffmpeg -loglevel error -y -i "${{ inputs.ref_audio }}" -ac 1 -ar 24000 -t 10 /tmp/ref.wav

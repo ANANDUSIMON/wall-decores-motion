@@ -1,0 +1,33 @@
+name: ASR Malayalam (Vaani FastConformer)
+on:
+  workflow_dispatch:
+    inputs:
+      audio: { required: false, default: public/audio/refs/mal-ref-full.wav }
+      run_tag: { required: false, default: asr2 }
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install NeMo ASR
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libsndfile1 ffmpeg
+          pip install -q "Cython" soundfile huggingface_hub
+          pip install -q "nemo_toolkit[asr]" 
+      - name: Transcribe in chunks
+        env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
+        run: |
+          mkdir -p "public/audio/analysis/${{ inputs.run_tag }}"
+          python3 scripts/voiceover/asr_ml_chunks.py "${{ inputs.audio }}" "public/audio/analysis/${{ inputs.run_tag }}/asr-ml.json"
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f "public/audio/analysis/${{ inputs.run_tag }}" || true
+          git commit -m "ASR transcript" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

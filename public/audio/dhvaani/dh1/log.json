@@ -1,11 +1,11 @@
 {
  "m00": {
-  "error": "ModuleNotFoundError: No module named 'pydub'"
+  "error": "ImportError: TorchCodec is required for load_with_torchcodec. Please install torchcodec to use this function."
  },
  "m01": {
-  "error": "ModuleNotFoundError: No module named 'pydub'"
+  "error": "ImportError: TorchCodec is required for load_with_torchcodec. Please install torchcodec to use this function."
  },
  "m02": {
-  "error": "ModuleNotFoundError: No module named 'pydub'"
+  "error": "ImportError: TorchCodec is required for load_with_torchcodec. Please install torchcodec to use this function."
  }
 }

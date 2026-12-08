@@ -1,11 +1,14 @@
 {
  "m00": {
-  "error": "ImportError: TorchCodec is required for load_with_torchcodec. Please install torchcodec to use this function."
+  "seconds": 4.21,
+  "gen_s": 47.3
  },
  "m01": {
-  "error": "ImportError: TorchCodec is required for load_with_torchcodec. Please install torchcodec to use this function."
+  "seconds": 4.98,
+  "gen_s": 49.6
  },
  "m02": {
-  "error": "ImportError: TorchCodec is required for load_with_torchcodec. Please install torchcodec to use this function."
+  "seconds": 4.2,
+  "gen_s": 45.5
  }
 }

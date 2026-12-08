@@ -1,6 +1,9 @@
 import sys, json, glob, os, numpy as np, soundfile as sf
 from huggingface_hub import snapshot_download
 src, out = sys.argv[1], sys.argv[2]
+TOK = "".join((os.environ.get("HF_TOKEN") or "").split()) or None
+os.environ["HF_TOKEN"] = TOK or ""
+if not TOK: os.environ.pop("HF_TOKEN", None)
 d, sr = sf.read(src); d = d.mean(1) if d.ndim > 1 else d
 # chunk at pauses: >=0.25 s quiet, chunks 3-13 s
 fr = int(sr * 0.02); n = len(d)//fr; e = np.sqrt((d[:n*fr].reshape(n, fr)**2).mean(1)); act = e > e.max()*0.03
@@ -23,7 +26,7 @@ for k, (a, b) in enumerate(chunks):
 print("chunks:", [(round(a, 1), round(b, 1)) for a, b in chunks], flush=True)
 repo = None
 for cand in ["ARTPARK-IISc/Vaani-FastConformer-Malayalam", "ARTPARK-IISc/vaani-fastconformer-malayalam"]:
-    try: repo = snapshot_download(cand, local_dir="/tmp/asr", token=os.environ.get("HF_TOKEN")); print("got", cand); break
+    try: repo = snapshot_download(cand, local_dir="/tmp/asr", token=TOK); print("got", cand); break
     except Exception as ex: print("fail", cand, str(ex)[:120])
 nemo = glob.glob("/tmp/asr/**/*.nemo", recursive=True); print(os.listdir("/tmp/asr"), nemo, flush=True)
 import nemo.collections.asr as nasr

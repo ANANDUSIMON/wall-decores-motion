@@ -1,0 +1,51 @@
+[
+ {
+  "variant": "V3",
+  "chunk": 0,
+  "target": 7.12,
+  "got": 7.02,
+  "speed": 1.025
+ },
+ {
+  "variant": "V3",
+  "chunk": 1,
+  "target": 3.4,
+  "got": 3.3,
+  "speed": 1.363
+ },
+ {
+  "variant": "V3",
+  "chunk": 2,
+  "target": 3.12,
+  "got": 3.02,
+  "speed": 1.273
+ },
+ {
+  "variant": "V3",
+  "chunk": 4,
+  "target": 9.66,
+  "got": 9.56,
+  "speed": 0.941
+ },
+ {
+  "variant": "V3",
+  "chunk": 5,
+  "target": 5.6,
+  "got": 5.13,
+  "speed": 0.716
+ },
+ {
+  "variant": "V3",
+  "chunk": 6,
+  "target": 3.42,
+  "got": 3.32,
+  "speed": 1.232
+ },
+ {
+  "variant": "V3",
+  "chunk": 7,
+  "target": 3.6,
+  "got": 3.5,
+  "speed": 1.028
+ }
+]

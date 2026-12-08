@@ -6,6 +6,14 @@ def get(i):
     p=f'{B}/c{i:02d}.wav' if i==3 else f'{A}/c{i:02d}.wav'; return sf.read(p)[0]
 gens=[get(i) for i in range(len(ch))]
 refs=[ref[int(c['start']*SR):int(c['end']*SR)] for c in ch]
+if os.environ.get('PITCH')=='1':
+    import parselmouth, subprocess
+    def med(d):
+        f=parselmouth.Sound(d,SR).to_pitch(time_step=0.01,pitch_floor=75,pitch_ceiling=500).selected_array['frequency']; return float(np.median(f[f>0]))
+    for i,(g,r) in enumerate(zip(gens,refs)):
+        ratio=float(np.clip(med(r)/med(g),0.92,1.2)); sf.write('/tmp/_g.wav',g.astype(np.float32),SR)
+        subprocess.run(['ffmpeg','-loglevel','error','-y','-i','/tmp/_g.wav','-af',f'rubberband=pitch={ratio:.4f}:formant=preserved:pitchq=quality','/tmp/_g2.wav'],check=True)
+        gens[i]=sf.read('/tmp/_g2.wav')[0]; print(f'chunk {i}: pitch x{ratio:.3f}')
 f,Pr=welch(np.concatenate(refs),SR,nperseg=4096); _,Pg=welch(np.concatenate(gens),SR,nperseg=4096)
 def sm(P):
     d=10*np.log10(P+1e-14); o=d.copy()

@@ -50,10 +50,12 @@ def main():
     tts = LuxTTS("YatharthS/LuxTTS", device="cpu", threads=a.threads)
     print(f"[clone] model loaded {time.time()-t0:.1f}s", flush=True)
 
-    def gen(text, prompt, speed, steps):
+    def gen_raw(text, prompt, speed, steps):
+        # Output length is fixed by the text encoder (token counts / speed), NOT by the
+        # step count, so calibration on RAW (untrimmed) length is exact and cheap.
         w = tts.generate_speech(text, prompt, num_steps=steps, t_shift=a.t_shift,
                                 speed=float(speed), return_smooth=False).numpy().squeeze()
-        return trim_silence(w, 48000)
+        return np.atleast_1d(w).astype(np.float32)
 
     for spec in a.variant:
         vname, vpath = spec.split("=", 1)
@@ -66,19 +68,29 @@ def main():
         for name, meta in lines.items():
             target = float(meta["dur"])
             t0 = time.time()
-            d0 = len(gen(meta["text"], prompt, 1.0, a.calib_steps)) / 48000
-            speed = float(np.clip(d0 / target, 0.6, 1.6))
-            w = gen(meta["text"], prompt, speed, a.num_steps)
-            d1 = len(w) / 48000
-            if abs(d1 - target) / target > a.tol:
-                speed = float(np.clip(speed * d1 / target, 0.6, 1.6))
-                w = gen(meta["text"], prompt, speed, a.num_steps)
-                d1 = len(w) / 48000
-            sf.write(os.path.join(out, f"{name}.wav"), w, 48000)
-            print(f"[clone] {vname}/{name}: target {target:.2f}s natural {d0:.2f}s "
-                  f"speed {speed:.3f} -> {d1:.2f}s ({time.time()-t0:.0f}s)", flush=True)
-            manifest.append({"name": name, "target_s": target, "natural_s": round(d0, 3),
-                             "speed": round(speed, 4), "final_s": round(d1, 3)})
+            try:
+                # raw durations: the model's output = speech + its own lead/tail padding,
+                # so we match raw length to (target + small pad) rather than trimmed length.
+                want = target + 0.10
+                d0 = len(gen_raw(meta["text"], prompt, 1.0, 1)) / 48000
+                speed = float(np.clip(d0 / want, 0.5, 1.8))
+                for _ in range(2):  # one refinement using the real (raw) result
+                    d1 = len(gen_raw(meta["text"], prompt, speed, 1)) / 48000
+                    if abs(d1 - want) / want < a.tol:
+                        break
+                    speed = float(np.clip(speed * d1 / want, 0.5, 1.8))
+                w = gen_raw(meta["text"], prompt, speed, a.num_steps)
+                raw_s = len(w) / 48000
+                w = trim_silence(w, 48000, top_db=50, pad_s=0.05)
+                final_s = len(w) / 48000
+                sf.write(os.path.join(out, f"{name}.wav"), w, 48000)
+                print(f"[clone] {vname}/{name}: target {target:.2f}s natural_raw {d0:.2f}s "
+                      f"speed {speed:.3f} -> raw {raw_s:.2f}s trimmed {final_s:.2f}s ({time.time()-t0:.0f}s)", flush=True)
+                manifest.append({"name": name, "target_s": target, "natural_raw_s": round(d0, 3),
+                                 "speed": round(speed, 4), "raw_s": round(raw_s, 3), "final_s": round(final_s, 3)})
+            except Exception as e:  # keep going so one bad line doesn't kill the run
+                print(f"[clone] {vname}/{name}: FAILED {type(e).__name__}: {e}", flush=True)
+                manifest.append({"name": name, "error": str(e)})
         json.dump(manifest, open(os.path.join(out, "manifest.json"), "w"), indent=1)
     print("[clone] done", flush=True)
 

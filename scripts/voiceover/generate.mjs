@@ -7,6 +7,7 @@
  *   node scripts/voiceover/generate.mjs --file script.txt --voice bm_george --preset broadcast
  *   node scripts/voiceover/generate.mjs --file script.txt --voice af_heart --preset human  # tuned to a real VO reference
  *   node scripts/voiceover/generate.mjs --file script.txt --voice af_heart --voice2 af_bella --blend 0.3
+ *   node scripts/voiceover/generate.mjs --file script.txt --voice af_heart --preset human --breaths  # + breath insertion
  *   node scripts/voiceover/generate.mjs --file script.txt --raw   # skip mastering
  */
 import { parseArgs } from "node:util";
@@ -108,6 +109,65 @@ function buildFilterChain(presetName) {
   ].join(",");
 }
 
+const BREATH_ASSET = path.resolve(path.dirname(new URL(import.meta.url).pathname), "assets", "breath.wav");
+
+// Real speech has frequent short gaps but only breathes at a fraction of
+// them — breathing on every single pause reads as hyperventilating, not
+// human. Skip most detected pauses and only place a breath at every Nth.
+const BREATH_EVERY_NTH_PAUSE = 3;
+const BREATH_MIN_GAP_S = 0.18; // ignore pauses too short to plausibly hold a breath
+
+function detectSilences(file) {
+  const result = spawnSync(
+    "ffmpeg",
+    ["-i", file, "-af", `silencedetect=noise=-30dB:d=${BREATH_MIN_GAP_S}`, "-f", "null", "-"],
+    { encoding: "utf-8" },
+  );
+  const stderr = result.stderr || "";
+  const starts = [...stderr.matchAll(/silence_start:\s*([\d.]+)/g)].map((m) => Number(m[1]));
+  return starts;
+}
+
+function addBreaths(rawFile, outFile) {
+  const silenceStarts = detectSilences(rawFile);
+  // Never breathe at the very first gap (the read should open clean) and
+  // thin the rest down to every Nth so it isn't mechanical either.
+  const chosen = silenceStarts
+    .slice(1)
+    .filter((_, i) => i % BREATH_EVERY_NTH_PAUSE === 0);
+
+  if (chosen.length === 0) {
+    console.log("No qualifying pauses found for breath insertion — skipping.");
+    fs.copyFileSync(rawFile, outFile);
+    return;
+  }
+
+  console.log(`Inserting ${chosen.length} breath(s) at: ${chosen.map((s) => s.toFixed(2)).join(", ")}s`);
+
+  const splits = chosen.map((_, i) => `[b${i}]`).join("");
+  const delayAndVolume = chosen
+    .map((t, i) => {
+      // Small per-instance jitter so repeated breaths aren't identical.
+      const volume = (0.22 + Math.random() * 0.1).toFixed(3);
+      const delayMs = Math.max(0, Math.round(t * 1000) - 40); // start just before the gap
+      return `[b${i}]adelay=${delayMs}|${delayMs},volume=${volume}[bb${i}]`;
+    })
+    .join(";");
+  const mixInputs = ["[0:a]", ...chosen.map((_, i) => `[bb${i}]`)].join("");
+
+  const filterComplex = [
+    `[1:a]asplit=${chosen.length}${splits}`,
+    delayAndVolume,
+    `${mixInputs}amix=inputs=${chosen.length + 1}:duration=first:dropout_transition=0:normalize=0[out]`,
+  ].join(";");
+
+  execFileSync(
+    "ffmpeg",
+    ["-y", "-i", rawFile, "-i", BREATH_ASSET, "-filter_complex", filterComplex, "-map", "[out]", outFile],
+    { stdio: "inherit" },
+  );
+}
+
 function measureLoudness(file) {
   // Analysis-only loudnorm pass: feeding it back its own I/TP/LRA target
   // doesn't matter here — the "input_*" fields it prints are the *measured*
@@ -132,6 +192,7 @@ const { values } = parseArgs({
     out: { type: "string", default: "public/audio/voiceover.wav" },
     raw: { type: "boolean", default: false },
     preset: { type: "string", default: "natural" },
+    breaths: { type: "boolean", default: false },
   },
 });
 
@@ -213,6 +274,19 @@ if (values.voice2) {
 if (values.raw) {
   console.log(`Saved ${rawTarget} (unmastered)`);
 } else {
+  // Breath insertion reads the TTS's own natural pauses (via silencedetect)
+  // and overlays a breath sound at a thinned-out subset of them, so it must
+  // run on the dry signal before compression/EQ reshapes those pause
+  // boundaries.
+  let masterSource = rawTarget;
+  if (values.breaths) {
+    const breathedTarget = rawTarget.replace(/\.raw\.wav$/i, ".breathed.wav");
+    console.log("Detecting pauses for breath insertion...");
+    addBreaths(rawTarget, breathedTarget);
+    masterSource = breathedTarget;
+    console.log(`Saved ${breathedTarget} (dry + breaths, pre-mastering)`);
+  }
+
   const filterChain = buildFilterChain(values.preset);
 
   // -ar is an OUTPUT flag here, not an `aresample` filter stage: aresample
@@ -220,10 +294,10 @@ if (values.raw) {
   // oversampling and the output silently comes out at 192kHz instead.
   execFileSync(
     "ffmpeg",
-    ["-y", "-i", rawTarget, "-af", filterChain, "-ar", "48000", outPath],
+    ["-y", "-i", masterSource, "-af", filterChain, "-ar", "48000", outPath],
     { stdio: "inherit" },
   );
-  console.log(`Saved ${outPath} (preset=${values.preset}, mastered)`);
+  console.log(`Saved ${outPath} (preset=${values.preset}, mastered${values.breaths ? ", breaths" : ""})`);
   console.log(`Raw file kept alongside for A/B comparison: ${rawTarget}`);
 
   const stats = measureLoudness(outPath);

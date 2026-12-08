@@ -26,10 +26,21 @@ on:
         description: Mastering preset (natural, warm, bright, broadcast, human)
         required: false
         default: natural
+      breaths:
+        description: Insert breath sounds at a thinned subset of the TTS's natural pauses
+        required: false
+        default: "false"
       out_path:
         description: Output WAV path (repo-relative)
         required: false
         default: public/audio/voiceover.wav
+      commit_output:
+        description: Commit the generated WAV(s) back to the repo (in addition to the artifact upload)
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
 
 jobs:
   generate:
@@ -57,8 +68,12 @@ jobs:
           if [ -n "${{ inputs.voice2 }}" ]; then
             ARGS+=(--voice2 "${{ inputs.voice2 }}" --blend "${{ inputs.blend }}")
           fi
+          if [ "${{ inputs.breaths }}" = "true" ]; then
+            ARGS+=(--breaths)
+          fi
           node scripts/voiceover/generate.mjs "${ARGS[@]}"
           echo "raw_path=$(echo '${{ inputs.out_path }}' | sed 's/\.wav$/.raw.wav/')" >> "$GITHUB_OUTPUT"
+          echo "breathed_path=$(echo '${{ inputs.out_path }}' | sed 's/\.wav$/.breathed.wav/')" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -66,4 +81,19 @@ jobs:
           path: |
             ${{ inputs.out_path }}
             ${{ steps.generate.outputs.raw_path }}
+            ${{ steps.generate.outputs.breathed_path }}
           retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Commit generated audio back to the repo
+        if: inputs.commit_output == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "${{ inputs.out_path }}" "${{ steps.generate.outputs.raw_path }}" "${{ steps.generate.outputs.breathed_path }}" 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Generate voiceover: ${{ inputs.script_file }} (voice=${{ inputs.voice }}, preset=${{ inputs.preset }}, breaths=${{ inputs.breaths }})"
+            git push
+          fi

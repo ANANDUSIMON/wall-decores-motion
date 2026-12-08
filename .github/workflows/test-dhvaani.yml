@@ -45,7 +45,7 @@ jobs:
           ls -la /tmp/dhvaani; du -sh /tmp/dhvaani
       - name: Install deps
         run: |
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
           pip install -q soundfile transformers tensorboard pydub
           if [ -f /tmp/dhvaani/requirements.txt ]; then pip install -q -r /tmp/dhvaani/requirements.txt; fi
       - name: Prepare reference (24 kHz mono, trimmed to 10s)

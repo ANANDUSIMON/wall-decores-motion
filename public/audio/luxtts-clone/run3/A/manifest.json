@@ -1,0 +1,146 @@
+[
+ {
+  "name": "l00",
+  "target_s": 3.87,
+  "natural_raw_s": 2.592,
+  "speed": 0.8715,
+  "raw_s": 4.021,
+  "final_s": 3.871
+ },
+ {
+  "name": "l01",
+  "target_s": 7.07,
+  "natural_raw_s": 3.477,
+  "speed": 0.7377,
+  "raw_s": 7.221,
+  "final_s": 6.631
+ },
+ {
+  "name": "l02",
+  "target_s": 5.505,
+  "natural_raw_s": 3.915,
+  "speed": 0.8631,
+  "raw_s": 5.653,
+  "final_s": 5.433
+ },
+ {
+  "name": "l03",
+  "target_s": 3.34,
+  "natural_raw_s": 1.717,
+  "speed": 0.8321,
+  "raw_s": 3.488,
+  "final_s": 3.178
+ },
+ {
+  "name": "l04",
+  "target_s": 6.52,
+  "natural_raw_s": 3.637,
+  "speed": 0.7796,
+  "raw_s": 6.667,
+  "final_s": 6.357
+ },
+ {
+  "name": "l05",
+  "target_s": 3.84,
+  "natural_raw_s": 0.832,
+  "speed": 0.7148,
+  "raw_s": 3.989,
+  "final_s": 3.589
+ },
+ {
+  "name": "l06",
+  "target_s": 4.69,
+  "natural_raw_s": 2.869,
+  "speed": 0.8348,
+  "raw_s": 4.832,
+  "final_s": 4.472
+ },
+ {
+  "name": "l07",
+  "target_s": 4.53,
+  "natural_raw_s": 2.315,
+  "speed": 0.7991,
+  "raw_s": 4.683,
+  "final_s": 4.353
+ },
+ {
+  "name": "l08",
+  "target_s": 2.615,
+  "natural_raw_s": 0.448,
+  "speed": 0.765,
+  "raw_s": 2.763,
+  "final_s": 2.363
+ },
+ {
+  "name": "l09",
+  "target_s": 5.145,
+  "natural_raw_s": 2.763,
+  "speed": 0.7952,
+  "raw_s": 5.291,
+  "final_s": 4.781
+ },
+ {
+  "name": "l10",
+  "target_s": 3.59,
+  "natural_raw_s": 1.877,
+  "speed": 0.8279,
+  "raw_s": 3.744,
+  "final_s": 3.424
+ },
+ {
+  "name": "l11",
+  "target_s": 3.03,
+  "natural_raw_s": 1.387,
+  "speed": 0.8251,
+  "raw_s": 3.179,
+  "final_s": 2.909
+ },
+ {
+  "name": "l12",
+  "target_s": 4.52,
+  "natural_raw_s": 2.645,
+  "speed": 0.8278,
+  "raw_s": 4.672,
+  "final_s": 4.452
+ },
+ {
+  "name": "l13",
+  "target_s": 4.5,
+  "natural_raw_s": 1.333,
+  "speed": 0.7166,
+  "raw_s": 4.651,
+  "final_s": 4.231
+ },
+ {
+  "name": "l14",
+  "target_s": 3.435,
+  "natural_raw_s": 1.109,
+  "speed": 0.7679,
+  "raw_s": 3.584,
+  "final_s": 2.974
+ },
+ {
+  "name": "l15",
+  "target_s": 2.575,
+  "natural_raw_s": 0.565,
+  "speed": 0.7791,
+  "raw_s": 2.731,
+  "final_s": 2.321
+ },
+ {
+  "name": "l16",
+  "target_s": 2.86,
+  "natural_raw_s": 0.832,
+  "speed": 0.7842,
+  "raw_s": 3.008,
+  "final_s": 2.798
+ },
+ {
+  "name": "l17",
+  "target_s": 2.33,
+  "natural_raw_s": 0.011,
+  "speed": 0.7418,
+  "raw_s": 2.475,
+  "final_s": 2.175
+ }
+]

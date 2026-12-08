@@ -23,6 +23,10 @@ on:
         description: JSON of {name:{text,dur}} lines to re-say
         required: false
         default: scripts/voiceover/tot-lines.json
+      extra_args:
+        description: Extra flags for luxtts_clone.py (e.g. --probe)
+        required: false
+        default: ""
       run_tag:
         description: Output folder name under public/audio/luxtts-clone/
         required: false
@@ -81,7 +85,7 @@ jobs:
             --out-dir "public/audio/luxtts-clone/${{ inputs.run_tag }}" \
             --num-steps "${{ inputs.num_steps }}" \
             --t-shift "${{ inputs.t_shift }}" \
-            --prompt-duration "${{ inputs.prompt_duration }}"
+            --prompt-duration "${{ inputs.prompt_duration }}" ${{ inputs.extra_args }}
 
       - name: Commit outputs back to the repo
         run: |

@@ -40,6 +40,7 @@ def main():
     ap.add_argument("--rms", type=float, default=0.01)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--tol", type=float, default=0.04)
+    ap.add_argument("--probe", action="store_true", help="print raw length vs speed/steps, then exit")
     a = ap.parse_args()
 
     from zipvoice.luxvoice import LuxTTS
@@ -65,6 +66,22 @@ def main():
         prompt = tts.encode_prompt(vpath, duration=a.prompt_duration, rms=a.rms)
         print(f"[clone] variant {vname}: prompt {vpath} encoded {time.time()-t0:.1f}s", flush=True)
         manifest = []
+        if a.probe:
+            res = {}
+            for name in ["l01", "l03", "l05", "l17"]:
+                if name not in lines: continue
+                for sp in [0.5, 0.7, 0.85, 1.0, 1.3, 1.6]:
+                    for st in ([1, 8] if sp in (0.7, 1.0) else [1]):
+                        try:
+                            n = len(gen_raw(lines[name]["text"], prompt, sp, st))
+                            r = f"{n/48000:.2f}s"
+                        except Exception as e:
+                            r = f"ERR {str(e)[:40]}"
+                        print(f"[probe] {name} target {lines[name]['dur']:.2f}s speed {sp} steps {st} -> {r}", flush=True)
+                        res[f"{name}|{sp}|{st}"] = r
+            os.makedirs(out, exist_ok=True)
+            json.dump(res, open(os.path.join(out, "probe.json"), "w"), indent=1)
+            continue
         for name, meta in lines.items():
             target = float(meta["dur"])
             t0 = time.time()

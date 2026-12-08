@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       lines_file: { required: false, default: scripts/voiceover/room-40s-ml-lines.json }
-      voices: { required: false, default: "Kore,Aoede,Leda" }
+      voices: { required: false, default: "Kore,Aoede" }
       model: { required: false, default: gemini-3.8-flash-tts }
       style: { required: false, default: "Warm, calm, confident narration for a premium handcrafted art brand. Unhurried, natural pauses." }
       list_voices: { required: false, default: "false" }
@@ -13,7 +13,7 @@ permissions:
 jobs:
   go:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

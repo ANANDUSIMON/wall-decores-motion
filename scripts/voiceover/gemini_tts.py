@@ -34,14 +34,17 @@ def synth(text, voice):
         else: raise
     return base64.b64decode(it.output_audio.data)
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 L = json.load(open(a.lines, encoding="utf-8")); os.makedirs(a.out_dir, exist_ok=True); log = {}
-for voice in a.voices.split(","):
-    vd = os.path.join(a.out_dir, voice); os.makedirs(vd, exist_ok=True)
-    for k, meta in L.items():
-        t0 = time.time()
-        try:
-            wav = synth(meta["text"], voice); open(os.path.join(vd, f"{k}.wav"), "wb").write(wav)
-            log[f"{voice}/{k}"] = {"bytes": len(wav), "s": round(time.time() - t0, 1)}; print(f"[gemini] {voice}/{k} ok {len(wav)} bytes", flush=True)
-        except Exception as e:
-            log[f"{voice}/{k}"] = {"error": f"{type(e).__name__}: {str(e)[:300]}"}; print(f"[gemini] {voice}/{k} FAILED {type(e).__name__}: {str(e)[:300]}", flush=True)
+def job(voice, k, meta):
+    vd = os.path.join(a.out_dir, voice); os.makedirs(vd, exist_ok=True); t0 = time.time()
+    try:
+        wav = synth(meta["text"], voice); open(os.path.join(vd, f"{k}.wav"), "wb").write(wav)
+        return f"{voice}/{k}", {"bytes": len(wav), "s": round(time.time() - t0, 1)}
+    except Exception as e:
+        return f"{voice}/{k}", {"error": f"{type(e).__name__}: {str(e)[:300]}"}
+with ThreadPoolExecutor(max_workers=8) as ex:
+    futs = [ex.submit(job, v, k, m) for v in a.voices.split(",") for k, m in L.items()]
+    for f in as_completed(futs):
+        key_, res = f.result(); log[key_] = res; print(f"[gemini] {key_} {res}", flush=True)
 json.dump(log, open(os.path.join(a.out_dir, "log.json"), "w"), indent=1)

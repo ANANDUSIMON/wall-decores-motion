@@ -88,14 +88,15 @@ def main():
             try:
                 # raw durations: the model's output = speech + its own lead/tail padding,
                 # so we match raw length to (target + small pad) rather than trimmed length.
-                want = target + 0.10
-                d0 = len(gen_raw(meta["text"], prompt, 1.0, 1)) / 48000
-                speed = float(np.clip(d0 / want, 0.5, 1.8))
-                for _ in range(2):  # one refinement using the real (raw) result
-                    d1 = len(gen_raw(meta["text"], prompt, speed, 1)) / 48000
-                    if abs(d1 - want) / want < a.tol:
-                        break
-                    speed = float(np.clip(speed * d1 / want, 0.5, 1.8))
+                want = target + 0.15
+                # Measured: raw_len = A/speed - Dp  (A = total frames incl. the prompt, Dp = prompt
+                # length). Fit A and Dp from two cheap 1-step probes, then solve for speed exactly.
+                d1 = len(gen_raw(meta["text"], prompt, 1.0, 1)) / 48000
+                d07 = len(gen_raw(meta["text"], prompt, 0.7, 1)) / 48000
+                A = (d07 - d1) / (1 / 0.7 - 1)
+                Dp = A - d1
+                speed = float(np.clip(A / (want + Dp), 0.3, 1.6))
+                d0 = d1
                 w = gen_raw(meta["text"], prompt, speed, a.num_steps)
                 raw_s = len(w) / 48000
                 w = trim_silence(w, 48000, top_db=50, pad_s=0.05)

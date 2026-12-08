@@ -1,0 +1,30 @@
+[
+ {
+  "variant": "V3",
+  "chunk": "s00",
+  "target": 4.84,
+  "got": 4.74,
+  "speed": 1.018
+ },
+ {
+  "variant": "V3",
+  "chunk": "s01",
+  "target": 5.22,
+  "got": 5.11,
+  "speed": 1.022
+ },
+ {
+  "variant": "V3",
+  "chunk": "s02",
+  "target": 4.46,
+  "got": 4.35,
+  "speed": 1.013
+ },
+ {
+  "variant": "V3",
+  "chunk": "s03",
+  "target": 5.29,
+  "got": 4.92,
+  "speed": 1.024
+ }
+]

@@ -15,6 +15,7 @@ ap.add_argument("--all-lines", action="store_true")
 ap.add_argument("--threads", type=int, default=4)
 a = ap.parse_args()
 torch.set_num_threads(a.threads)
+torch.set_grad_enabled(False)  # wrapper used inference_mode; without it autograd graphs blow RAM
 sys.path.insert(0, a.model_dir)
 from dhvaani import DhVaani
 import zipvoice.bin.infer_zipvoice as iz

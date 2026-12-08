@@ -12,6 +12,8 @@ ap.add_argument("--variants", required=True)       # JSON list
 ap.add_argument("--tests", default="0,5,7")        # chunk idx to re-say (ground truth exists)
 ap.add_argument("--out-dir", required=True)
 ap.add_argument("--all-lines", action="store_true")
+ap.add_argument("--lines", default=None)
+ap.add_argument("--line-ids", default=None)
 ap.add_argument("--threads", type=int, default=4)
 a = ap.parse_args()
 torch.set_num_threads(a.threads)
@@ -58,16 +60,19 @@ for v in variants:
     ppath = f"/tmp/prompt_{v['name']}.wav"; ptext = prep_prompt(v["prompt"], ppath)
     Pf, Pt = prompt_frames(ppath), ntok(ptext)
     print(f"[v] {v['name']} prompt chunks {v['prompt']} frames {Pf} tokens {Pt}", flush=True)
-    for i in tests:
-        if i in v["prompt"]: continue
-        text = ch[i]["text"]; target = ch[i]["end"] - ch[i]["start"]; t0 = time.time()
+    jobs = [(i, ch[i]["text"], ch[i]["end"] - ch[i]["start"], f"c{i:02d}") for i in tests if i not in v["prompt"]]
+    if a.lines:
+        L = json.load(open(a.lines, encoding="utf-8")); ids = a.line_ids.split(",") if a.line_ids else list(L)
+        jobs = [(k, L[k]["text"], L[k]["dur"], k) for k in ids]
+    for i, text, target, fname in jobs:
+        t0 = time.time()
         Tt = ntok(text)
         tgt_frames = (target - 0.1) * SR / HOP
         speed = float(np.clip(Pf / Pt * Tt / tgt_frames, 0.5, 1.8))
-        out = os.path.join(vdir, f"c{i:02d}.wav"); w = gen(text, ppath, ptext, v, speed, out)
+        out = os.path.join(vdir, f"{fname}.wav"); w = gen(text, ppath, ptext, v, speed, out)
         dur = len(w) / SR
         if abs(dur - target) / target > 0.08:
             speed = float(np.clip(speed * dur / (target - 0.05), 0.5, 1.8)); w = gen(text, ppath, ptext, v, speed, out); dur = len(w) / SR
-        print(f"[v] {v['name']} c{i:02d}: target {target:.2f}s got {dur:.2f}s speed {speed:.3f} ({time.time()-t0:.0f}s)", flush=True)
+        print(f"[v] {v['name']} {fname}: target {target:.2f}s got {dur:.2f}s speed {speed:.3f} ({time.time()-t0:.0f}s)", flush=True)
         log.append(dict(variant=v["name"], chunk=i, target=round(target, 2), got=round(dur, 2), speed=round(speed, 3)))
 json.dump(log, open(os.path.join(a.out_dir, "log.json"), "w"), indent=1)

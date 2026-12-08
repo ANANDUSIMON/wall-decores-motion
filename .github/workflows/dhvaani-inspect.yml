@@ -1,0 +1,54 @@
+name: DhVaani inspect + transcribe reference
+on:
+  workflow_dispatch:
+    inputs:
+      audio:
+        required: false
+        default: public/audio/refs/mal-ref-full.wav
+      run_tag:
+        required: false
+        default: asr1
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Dump DhVaani code + config (small files only)
+        env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
+        run: |
+          pip install -q huggingface_hub
+          python3 - <<'PY'
+          from huggingface_hub import snapshot_download
+          p=snapshot_download('ARTPARK-IISc/DhVaani-0.5', local_dir='/tmp/dhvaani', allow_patterns=['*.py','*.json','*.md','*.txt'])
+          PY
+          mkdir -p out/dhvaani-src && cp -r /tmp/dhvaani/*.py /tmp/dhvaani/*.json /tmp/dhvaani/README.md /tmp/dhvaani/requirements.txt out/dhvaani-src/ 2>/dev/null || true
+          cp -r /tmp/dhvaani/_backend out/dhvaani-src/_backend 2>/dev/null || true
+          find out/dhvaani-src -type f | head -80
+      - name: Transcribe with faster-whisper large-v3 (Malayalam)
+        run: |
+          pip install -q faster-whisper
+          python3 - <<'PY'
+          import json
+          from faster_whisper import WhisperModel
+          m=WhisperModel("large-v3",device="cpu",compute_type="int8")
+          segs,info=m.transcribe("${{ inputs.audio }}",language="ml",word_timestamps=True,vad_filter=False,beam_size=5)
+          out=[]
+          for s in segs:
+              out.append({"start":round(s.start,2),"end":round(s.end,2),"text":s.text.strip(),
+                          "words":[{"w":w.word,"s":round(w.start,2),"e":round(w.end,2)} for w in (s.words or [])]})
+              print(out[-1]["start"],out[-1]["end"],out[-1]["text"],flush=True)
+          json.dump(out,open("out/whisper-ml.json","w"),ensure_ascii=False,indent=1)
+          PY
+      - name: Commit
+        run: |
+          mkdir -p "public/audio/analysis/${{ inputs.run_tag }}"
+          cp -r out/dhvaani-src out/whisper-ml.json "public/audio/analysis/${{ inputs.run_tag }}/"
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f "public/audio/analysis/${{ inputs.run_tag }}"
+          git commit -m "DhVaani source + whisper transcript" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

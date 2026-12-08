@@ -1,0 +1,93 @@
+name: Clone reel voice with LuxTTS (duration-calibrated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        description: "Prompt variants, ';'-separated. Each is name=line+line (ids from public/tot/audio/v2, e.g. A=l01;B=l01+l06)"
+        required: false
+        default: "A=l01;B=l01+l06"
+      num_steps:
+        description: Final-pass sampling steps
+        required: false
+        default: "8"
+      t_shift:
+        description: Prosody/quality knob (lower if mispronunciations)
+        required: false
+        default: "0.9"
+      prompt_duration:
+        description: Seconds of the prompt audio LuxTTS reads
+        required: false
+        default: "12"
+      lines_file:
+        description: JSON of {name:{text,dur}} lines to re-say
+        required: false
+        default: scripts/voiceover/tot-lines.json
+      run_tag:
+        description: Output folder name under public/audio/luxtts-clone/
+        required: false
+        default: run1
+
+permissions:
+  contents: write
+
+jobs:
+  clone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Install LuxTTS
+        run: |
+          git clone --depth 1 https://github.com/ysharma3501/LuxTTS.git /tmp/LuxTTS
+          python3 -m pip install --upgrade pip
+          pip install -r /tmp/LuxTTS/requirements.txt soundfile
+          echo "PYTHONPATH=/tmp/LuxTTS" >> "$GITHUB_ENV"
+
+      - name: Build prompt wavs from the dry reference lines
+        id: prompts
+        run: |
+          mkdir -p /tmp/prompts
+          ARGS=""
+          IFS=';' read -ra VS <<< "${{ inputs.variants }}"
+          for v in "${VS[@]}"; do
+            name="${v%%=*}"; ids="${v#*=}"
+            : > /tmp/prompts/$name.txt
+            IFS='+' read -ra LS <<< "$ids"
+            for l in "${LS[@]}"; do
+              echo "file '$PWD/public/tot/audio/v2/$l.mp3'" >> /tmp/prompts/$name.txt
+            done
+            ffmpeg -v error -y -f concat -safe 0 -i /tmp/prompts/$name.txt -ar 48000 -ac 1 /tmp/prompts/$name.wav
+            echo "$name: $(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/prompts/$name.wav)s"
+            ARGS="$ARGS --variant $name=/tmp/prompts/$name.wav"
+          done
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+
+      - name: Clone + re-say all lines (CPU)
+        run: |
+          python3 scripts/voiceover/luxtts_clone.py \
+            --lines "${{ inputs.lines_file }}" \
+            ${{ steps.prompts.outputs.args }} \
+            --out-dir "public/audio/luxtts-clone/${{ inputs.run_tag }}" \
+            --num-steps "${{ inputs.num_steps }}" \
+            --t-shift "${{ inputs.t_shift }}" \
+            --prompt-duration "${{ inputs.prompt_duration }}"
+
+      - name: Commit outputs back to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "public/audio/luxtts-clone/${{ inputs.run_tag }}"
+          git commit -m "LuxTTS clone run ${{ inputs.run_tag }} (variants=${{ inputs.variants }}, steps=${{ inputs.num_steps }}, t_shift=${{ inputs.t_shift }})"
+          git pull --rebase origin main
+          git push origin HEAD:main

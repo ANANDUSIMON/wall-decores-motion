@@ -60,3 +60,6 @@ Toolkit-specific Remotion patterns — custom transitions, shared components, pr
 
 ### Not part of this project's pipeline
 `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling`, `figma`, `remotion-to-hyperframes`, `slideshow` were installed alongside the above but belong to **HyperFrames**, a separate HTML-rendered-to-video toolchain — not the Remotion + GitHub Actions pipeline this project uses. Don't reach for them here unless explicitly asked to port this project to HyperFrames.
+
+## Voiceover / TTS / voice cloning (default workflow)
+Any voiceover request: use GitHub Actions only, see `docs/VOICE-PIPELINE.md`. English any-voice: `luxtts-voice.yml` (reference clip + script → `public/audio/voices/<voice>/<tag>/`). Malayalam: `dhvaani-clone.yml`. Never run models in the chat sandbox (Hugging Face blocked), no Colab/PC. Check `public/audio/` for existing outputs first.

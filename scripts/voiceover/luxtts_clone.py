@@ -40,6 +40,7 @@ def main():
     ap.add_argument("--rms", type=float, default=0.01)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--tol", type=float, default=0.04)
+    ap.add_argument("--default-speed", type=float, default=0.8, help="speed when a line has no dur (0.8 ~ natural reel pace)")
     ap.add_argument("--probe", action="store_true", help="print raw length vs speed/steps, then exit")
     a = ap.parse_args()
 
@@ -83,28 +84,31 @@ def main():
             json.dump(res, open(os.path.join(out, "probe.json"), "w"), indent=1)
             continue
         for name, meta in lines.items():
-            target = float(meta["dur"])
+            target = float(meta["dur"]) if "dur" in meta else None
             t0 = time.time()
             try:
                 # raw durations: the model's output = speech + its own lead/tail padding,
                 # so we match raw length to (target + small pad) rather than trimmed length.
-                want = target + 0.15
-                # Measured: raw_len = A/speed - Dp  (A = total frames incl. the prompt, Dp = prompt
-                # length). Fit A and Dp from two cheap 1-step probes, then solve for speed exactly.
-                # probe at slow speeds (long outputs) so even 2-word lines don't produce vocoder-crashing tiny audio
-                s1, s2 = 0.6, 0.45
-                d1 = len(gen_raw(meta["text"], prompt, s1, 1)) / 48000
-                d07 = len(gen_raw(meta["text"], prompt, s2, 1)) / 48000
-                A = (d07 - d1) / (1 / s2 - 1 / s1)
-                Dp = A / s1 - d1
-                speed = float(np.clip(A / (want + Dp), 0.3, 1.6))
-                d0 = d1
+                if target is None:
+                    speed, d0 = a.default_speed, 0.0
+                else:
+                    want = target + 0.15
+                    # Measured: raw_len = A/speed - Dp  (A = total frames incl. the prompt, Dp = prompt
+                    # length). Fit A and Dp from two cheap 1-step probes, then solve for speed exactly.
+                    # probe at slow speeds (long outputs) so even 2-word lines don't produce vocoder-crashing tiny audio
+                    s1, s2 = 0.6, 0.45
+                    d1 = len(gen_raw(meta["text"], prompt, s1, 1)) / 48000
+                    d07 = len(gen_raw(meta["text"], prompt, s2, 1)) / 48000
+                    A = (d07 - d1) / (1 / s2 - 1 / s1)
+                    Dp = A / s1 - d1
+                    speed = float(np.clip(A / (want + Dp), 0.3, 1.6))
+                    d0 = d1
                 w = gen_raw(meta["text"], prompt, speed, a.num_steps)
                 raw_s = len(w) / 48000
                 w = trim_silence(w, 48000, top_db=50, pad_s=0.05)
                 final_s = len(w) / 48000
                 sf.write(os.path.join(out, f"{name}.wav"), w, 48000)
-                print(f"[clone] {vname}/{name}: target {target:.2f}s natural_raw {d0:.2f}s "
+                print(f"[clone] {vname}/{name}: target {target if target else 0:.2f}s natural_raw {d0:.2f}s "
                       f"speed {speed:.3f} -> raw {raw_s:.2f}s trimmed {final_s:.2f}s ({time.time()-t0:.0f}s)", flush=True)
                 manifest.append({"name": name, "target_s": target, "natural_raw_s": round(d0, 3),
                                  "speed": round(speed, 4), "raw_s": round(raw_s, 3), "final_s": round(final_s, 3)})

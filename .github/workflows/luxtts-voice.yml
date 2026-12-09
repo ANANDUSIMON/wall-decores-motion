@@ -1,0 +1,87 @@
+name: LuxTTS voice (any voice, any script)
+# Make a voiceover in ANY cloned voice. Provide a reference clip (repo path or https URL) + the lines.
+# LuxTTS is English-only. For Malayalam/Indic use dhvaani-clone.yml. Runs on GitHub's CPU runner (Hugging Face reachable).
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: "Voice name (folder under voices/). Reuses voices/<voice>/prompt.wav if ref_audio is empty."
+        required: true
+        default: reel
+      ref_audio:
+        description: "Reference clip: repo path (wav/mp3/mp4) or https URL. 5-12 s of clean speech. Empty = use saved voice."
+        required: false
+        default: ""
+      ref_start: { description: "Reference start (s)", required: false, default: "0" }
+      ref_end: { description: "Reference end (s)", required: false, default: "12" }
+      lines_file:
+        description: 'JSON {"id":{"text":"...","dur":optional seconds,"at":optional start}} (repo path)'
+        required: false
+        default: ""
+      text:
+        description: "OR inline script, one sentence per line (used if lines_file is empty)"
+        required: false
+        default: ""
+      steps: { description: "Sampling steps (8 good, 12 best)", required: false, default: "8" }
+      default_speed: { description: "Speed for lines without dur (0.8 ~ natural pace)", required: false, default: "0.8" }
+      save_voice: { description: "Save reference as voices/<voice>/prompt.wav for reuse", required: false, default: "true" }
+      run_tag: { description: "Output folder name", required: false, default: v1 }
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VOICE: ${{ inputs.voice }}
+      REF: ${{ inputs.ref_audio }}
+      RSTART: ${{ inputs.ref_start }}
+      REND: ${{ inputs.ref_end }}
+      LINES: ${{ inputs.lines_file }}
+      INLINE: ${{ inputs.text }}
+      TAG: ${{ inputs.run_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install ffmpeg + LuxTTS
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          git clone --depth 1 https://github.com/ysharma3501/LuxTTS.git /tmp/LuxTTS
+          python3 -m pip install --upgrade pip
+          pip install -r /tmp/LuxTTS/requirements.txt soundfile
+          echo "PYTHONPATH=/tmp/LuxTTS" >> "$GITHUB_ENV"
+      - name: Prepare reference prompt
+        run: |
+          mkdir -p /tmp/prompts "voices/$VOICE"
+          SRC="$REF"
+          if [ -z "$SRC" ]; then SRC="voices/$VOICE/prompt.wav"; RSTART=0; REND=12; fi
+          if [[ "$SRC" == http* ]]; then curl -sL "$SRC" -o /tmp/ref_src; SRC=/tmp/ref_src; fi
+          test -f "$SRC" || { echo "::error::No reference audio. Give ref_audio, or use a saved voice (voices/$VOICE/prompt.wav)"; exit 1; }
+          ffmpeg -v error -y -ss "$RSTART" -to "$REND" -i "$SRC" -vn -ar 48000 -ac 1 /tmp/prompts/V.wav
+          echo "prompt length: $(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/prompts/V.wav)s"
+      - name: Build lines file
+        run: |
+          python3 - <<'PY'
+          import json, os
+          lf, inline = os.environ["LINES"], os.environ["INLINE"]
+          if lf: d = json.load(open(lf, encoding="utf-8"))
+          else:
+              rows = [l.strip() for l in inline.splitlines() if l.strip()]
+              if not rows: raise SystemExit("Give lines_file or text")
+              d = {f"t{i:02d}": {"text": t} for i, t in enumerate(rows)}
+          json.dump(d, open("/tmp/lines.json", "w"), ensure_ascii=False)
+          print(len(d), "lines")
+          PY
+      - name: Generate
+        run: |
+          python3 scripts/voiceover/luxtts_clone.py --lines /tmp/lines.json --variant "V=/tmp/prompts/V.wav" \
+            --out-dir "public/audio/voices/$VOICE/$TAG" --num-steps "${{ inputs.steps }}" --default-speed "${{ inputs.default_speed }}" \
+            --prompt-duration 12
+      - name: Commit outputs (and saved voice)
+        run: |
+          if [ "${{ inputs.save_voice }}" = "true" ]; then cp /tmp/prompts/V.wav "voices/$VOICE/prompt.wav"; fi
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f "public/audio/voices/$VOICE/$TAG" "voices/$VOICE" 2>/dev/null || true
+          git commit -m "LuxTTS voice $VOICE / $TAG" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

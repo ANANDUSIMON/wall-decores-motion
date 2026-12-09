@@ -1,0 +1,18 @@
+[
+ {
+  "name": "t00",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 1.952,
+  "final_s": 1.812
+ },
+ {
+  "name": "t01",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 2.379,
+  "final_s": 2.189
+ }
+]

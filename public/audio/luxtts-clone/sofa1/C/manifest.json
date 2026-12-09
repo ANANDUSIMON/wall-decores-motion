@@ -1,0 +1,42 @@
+[
+ {
+  "name": "v0",
+  "target_s": 2.0,
+  "natural_raw_s": 0.331,
+  "speed": 0.7627,
+  "raw_s": 2.155,
+  "final_s": 1.965
+ },
+ {
+  "name": "v1",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "v2",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "v3",
+  "target_s": 3.5,
+  "natural_raw_s": 1.429,
+  "speed": 0.7577,
+  "raw_s": 3.659,
+  "final_s": 3.419
+ },
+ {
+  "name": "v4",
+  "target_s": 3.0,
+  "natural_raw_s": 1.269,
+  "speed": 0.7826,
+  "raw_s": 3.147,
+  "final_s": 2.977
+ },
+ {
+  "name": "v5",
+  "target_s": 3.0,
+  "natural_raw_s": 1.184,
+  "speed": 0.7724,
+  "raw_s": 3.147,
+  "final_s": 2.887
+ }
+]

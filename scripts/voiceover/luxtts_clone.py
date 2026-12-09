@@ -91,10 +91,12 @@ def main():
                 want = target + 0.15
                 # Measured: raw_len = A/speed - Dp  (A = total frames incl. the prompt, Dp = prompt
                 # length). Fit A and Dp from two cheap 1-step probes, then solve for speed exactly.
-                d1 = len(gen_raw(meta["text"], prompt, 1.0, 1)) / 48000
-                d07 = len(gen_raw(meta["text"], prompt, 0.7, 1)) / 48000
-                A = (d07 - d1) / (1 / 0.7 - 1)
-                Dp = A - d1
+                # probe at slow speeds (long outputs) so even 2-word lines don't produce vocoder-crashing tiny audio
+                s1, s2 = 0.6, 0.45
+                d1 = len(gen_raw(meta["text"], prompt, s1, 1)) / 48000
+                d07 = len(gen_raw(meta["text"], prompt, s2, 1)) / 48000
+                A = (d07 - d1) / (1 / s2 - 1 / s1)
+                Dp = A / s1 - d1
                 speed = float(np.clip(A / (want + Dp), 0.3, 1.6))
                 d0 = d1
                 w = gen_raw(meta["text"], prompt, speed, a.num_steps)

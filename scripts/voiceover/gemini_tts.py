@@ -48,3 +48,7 @@ with ThreadPoolExecutor(max_workers=8) as ex:
     for f in as_completed(futs):
         key_, res = f.result(); log[key_] = res; print(f"[gemini] {key_} {res}", flush=True)
 json.dump(log, open(os.path.join(a.out_dir, "log.json"), "w"), indent=1)
+sys.stdout.flush(); sys.stderr.flush()
+# The genai client can leave a non-daemon thread alive, which kept past runs
+# hanging until the 45 min job timeout after every file was already written.
+os._exit(0)

@@ -1,0 +1,66 @@
+name: Upscale interiors (EDSR x2)
+
+# Super-resolves the 1536x1024 interior renders to 3072x2048 so vertical
+# 1080x1920 crops for the RoomStoryML reel stay sharp. One image per runner.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upscale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [01_entrance, 02_sofa, 03_entry_wall, 04_pooja_wall]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q "opencv-contrib-python-headless<5"
+      - run: curl -sSL -o EDSR_x2.pb https://raw.githubusercontent.com/Saafke/EDSR_Tensorflow/master/models/EDSR_x2.pb
+      - name: Upscale ${{ matrix.name }}
+        run: |
+          mkdir -p hd
+          python3 - <<'PY'
+          import cv2, numpy as np, time
+          cv2.setNumThreads(4)
+          sr = cv2.dnn_superres.DnnSuperResImpl_create()
+          sr.readModel("EDSR_x2.pb"); sr.setModel("edsr", 2)
+          im = cv2.imread("public/interiors/${{ matrix.name }}.png")
+          H, W = im.shape[:2]; T, P = 256, 16
+          out = np.zeros((H * 2, W * 2, 3), np.uint8); t0 = time.time()
+          for y in range(0, H, T):
+              for x in range(0, W, T):
+                  y0, x0 = max(0, y - P), max(0, x - P)
+                  y1, x1 = min(H, y + T + P), min(W, x + T + P)
+                  u = sr.upsample(im[y0:y1, x0:x1])
+                  ty, tx = (y - y0) * 2, (x - x0) * 2
+                  h, w = min(T, H - y) * 2, min(T, W - x) * 2
+                  out[y*2:y*2+h, x*2:x*2+w] = u[ty:ty+h, tx:tx+w]
+              print("row", y, round(time.time() - t0), "s", flush=True)
+          cv2.imwrite("hd/${{ matrix.name }}.jpg", out, [cv2.IMWRITE_JPEG_QUALITY, 95])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hd-${{ matrix.name }}
+          path: hd/*.jpg
+          retention-days: 2
+
+  commit:
+    needs: upscale
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - run: |
+          mkdir -p public/room-ml/hd
+          cp dl/*/*.jpg public/room-ml/hd/
+          ls -la public/room-ml/hd
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/room-ml/hd
+          git commit -m "EDSR x2 upscaled interiors for RoomStoryML" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

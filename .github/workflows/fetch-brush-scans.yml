@@ -1,0 +1,56 @@
+name: Fetch brush-stroke scans (David Revoy, CC-BY 4.0)
+
+# Downloads David Revoy's hand-painted "Five traditional textures" and turns each
+# scan into an alpha mask (paint = opaque, paper = transparent) for brush reveals.
+# Licence: CC-BY 4.0 — credit "Brush textures: David Revoy (CC-BY 4.0)".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow numpy opencv-python-headless
+      - name: Download
+        run: |
+          mkdir -p dl && cd dl
+          curl -sSfL -o revoy.zip https://www.davidrevoy.com/data/documents/texture-traditional_deevad.zip
+          unzip -o -q revoy.zip && find . -type f | head -50
+      - name: Build alpha masks
+        run: |
+          mkdir -p public/brush/revoy
+          python3 - <<'PY'
+          import cv2, numpy as np, glob, os
+          files = [f for f in glob.glob("dl/**/*", recursive=True) if f.lower().endswith((".jpg", ".jpeg", ".png", ".tif", ".tiff"))]
+          print(files)
+          for f in files:
+              im = cv2.imread(f, cv2.IMREAD_GRAYSCALE)
+              if im is None: continue
+              h, w = im.shape; s = min(1.0, 2400 / max(h, w))
+              im = cv2.resize(im, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
+              # paper level = bright percentile; paint = darker than paper
+              paper = np.percentile(im, 97); ink = np.percentile(im, 2)
+              a = np.clip((paper - im.astype(np.float32)) / max(1.0, paper - ink), 0, 1)
+              a = (a ** 0.8 * 255).astype(np.uint8)
+              rgba = np.dstack([np.full_like(a, 255)] * 3 + [a])
+              name = os.path.splitext(os.path.basename(f))[0]
+              cv2.imwrite(f"public/brush/revoy/{name}.png", rgba)
+              cv2.imwrite(f"public/brush/revoy/{name}_preview.jpg", cv2.resize(im, (im.shape[1] // 4, im.shape[0] // 4)), [cv2.IMWRITE_JPEG_QUALITY, 80])
+              print(name, im.shape, "paper", paper, "ink", ink, "coverage", round(float((a > 60).mean()), 3))
+          open("public/brush/revoy/LICENSE.txt", "w").write(
+              '"Five traditional textures" by David Revoy - CC-BY 4.0\n'
+              "https://www.davidrevoy.com/article263/five-traditional-textures\n"
+              "Converted to alpha masks (paper made transparent). Credit: Brush textures: David Revoy (CC-BY 4.0).\n")
+          PY
+          ls -la public/brush/revoy
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/brush/revoy
+          git commit -m "Brush-stroke alpha masks from David Revoy's traditional textures (CC-BY 4.0)" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

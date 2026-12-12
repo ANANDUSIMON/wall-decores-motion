@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, Easing, random, spring, staticFile, useCurrentFrame } from "remotion";
-import "./fonts";
+import { ML } from "./fonts";
 import { BEATS, C, EASE, FPS, H, INOUT, ROOMS, RoomId, SAFE_BOTTOM, SAFE_TOP, T, VO_VOICE, W, beatSize } from "./config";
 
 // ── helpers ──────────────────────────────────────────────────
@@ -282,7 +282,7 @@ const Headline: React.FC<{ t: number; frame: number }> = ({ t, frame }) => (
               const sprg = spring({ frame: frame - Math.round(la * FPS), fps: FPS, config: { damping: 11, stiffness: 170, mass: 0.6 } });
               return (
                 <div key={j} style={{
-                  fontFamily: "Baloo Chettan 2", fontWeight: 800, fontSize: size, lineHeight: `${lh}px`, color: b.color,
+                  fontFamily: ML, fontWeight: 800, fontSize: size, lineHeight: `${lh}px`, color: b.color,
                   transform: `translateY(${(1 - sprg) * 46}px) scale(${0.55 + 0.45 * sprg})`, opacity: clamp01(sprg * 1.6),
                   textShadow: `0 4px 0 rgba(0,0,0,0.35), 0 0 34px ${b.color}66`, whiteSpace: "nowrap",
                 }}>{ln}</div>
@@ -320,14 +320,14 @@ const EndType: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
         <div style={{ marginTop: 6, fontFamily: "Inter", fontWeight: 400, fontSize: 28, letterSpacing: "0.5em", color: C.cream, opacity: prog(t, a + 0.5, a + 1.0) }}>ARTISAN · COLLECTIVES</div>
       </div>
       <div style={{ position: "absolute", top: 735, width: W, textAlign: "center", opacity: l1, transform: `translateY(${24 * (1 - l1)}px)`,
-        fontFamily: "Baloo Chettan 2", fontWeight: 700, fontSize: 64, lineHeight: 1.3, color: C.cream, textShadow: "0 3px 0 rgba(0,0,0,0.45)" }}>
+        fontFamily: ML, fontWeight: 700, fontSize: 64, lineHeight: 1.3, color: C.cream, textShadow: "0 3px 0 rgba(0,0,0,0.45)" }}>
         നിങ്ങളുടെ ചുമരിന്
         <br />
         <span style={{ color: "#FFB44A", fontWeight: 800, fontSize: 84 }}>ജീവൻ നൽകാൻ,</span>
       </div>
       <div style={{ position: "absolute", top: 1000, left: W / 2 - 460, width: 920, height: 140, borderRadius: 80, background: "linear-gradient(90deg,#FF7A52,#FFB44A)",
         display: "flex", alignItems: "center", justifyContent: "center", opacity: clamp01(l2 * 1.5), transform: `scale(${(0.5 + 0.5 * l2) * pulse})`,
-        boxShadow: "0 14px 40px rgba(255,122,82,0.45)", fontFamily: "Baloo Chettan 2", fontWeight: 800, fontSize: 56, color: C.ink }}>
+        boxShadow: "0 14px 40px rgba(255,122,82,0.45)", fontFamily: ML, fontWeight: 800, fontSize: 56, color: C.ink }}>
         ഇന്നുതന്നെ മെസ്സേജ് ചെയ്യൂ!
       </div>
       <div style={{ position: "absolute", top: 1190, width: W, textAlign: "center", opacity: contact, fontFamily: "Inter", fontWeight: 500, fontSize: 30, color: C.cream, letterSpacing: "0.03em" }}>

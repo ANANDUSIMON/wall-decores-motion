@@ -1,0 +1,34 @@
+{
+  "_comment": "Calibration for the Wall Decores sage-green living room, measured directly off each source photo (see the architecture doc for how to take these measurements on a new room). plate_src points at the already-cleaned background (furniture removed/inpainted) for that angle.",
+  "views": {
+    "left_corner": {
+      "plate_src": "../../public/parallax-room/layers/left_corner_background.png",
+      "size": [1086, 1448],
+      "f": 1250, "cx": 543,
+      "top": [[95, 170], [800, 345]],
+      "bottom": [[95, 1115], [950, 977]],
+      "seam": 522, "sofa_top": 818,
+      "shadow": [0.05, -0.06],
+      "canvas_m": 1.25, "above_sofa_m": 0.22
+    },
+    "right_angle": {
+      "plate_src": "../../public/parallax-room/layers/right_angle_background.png",
+      "size": [941, 1672],
+      "f": 1440, "cx": 470,
+      "top": [[115, 402], [885, 200]],
+      "bottom": [[115, 1090], [920, 1295]],
+      "seam": 495, "sofa_top": 930,
+      "shadow": [0.03, -0.07],
+      "canvas_m": 1.25, "above_sofa_m": 0.22
+    },
+    "front": {
+      "plate_src": "../../public/parallax-room/layers/front_background.png",
+      "size": [1440, 2560],
+      "frontal": true,
+      "f": 2200, "cx": 720, "yh": 1567, "floor_y": 2112,
+      "seam": 717, "sofa_top": 1734,
+      "shadow": [0.02, -0.07],
+      "canvas_m": 1.25, "above_sofa_m": 0.22
+    }
+  }
+}

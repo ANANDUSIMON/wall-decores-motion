@@ -1,27 +1,6 @@
-export type CornerOffset = [number, number];
-
-export type PerspectiveCorners = {
-  note?: string;
-  topLeft: CornerOffset;
-  topRight: CornerOffset;
-  bottomLeft: CornerOffset;
-  bottomRight: CornerOffset;
-};
-
-export type PaintingSlot = {
-  note?: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  perspective?: PerspectiveCorners;
-};
-
-export type PlacementConfig = {
-  left_corner: PaintingSlot;
-  closeup: PaintingSlot;
-  right_angle: PaintingSlot;
-};
+// Placement/corner-pin types now live in src/lib/room-kit — this reel just
+// consumes that standard. Only reel-specific types (the text beat schedule)
+// stay here.
 
 export type BeatCue = {
   in: number;

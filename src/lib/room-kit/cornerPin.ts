@@ -1,10 +1,8 @@
-import { PerspectiveCorners } from './types';
+import { AbsoluteCorners, PerspectiveCorners } from './types';
 
 // Standard 4-point corner-pin: solve the 3x3 projective transform that maps
 // a rectangle's four corners onto arbitrary target points, then embed it in
-// a CSS matrix3d. The pixel offsets in placement.json are nudges applied to
-// each corner of the (width x height) rectangle, in that rectangle's own
-// local coordinate space (top-left origin).
+// a CSS matrix3d.
 
 type Mat3 = number[]; // row-major, 9 values
 
@@ -55,32 +53,47 @@ const general2DProjection = (
   return multmm(d, adj(s));
 };
 
+const toMatrix3d = (h: Mat3): string => {
+  const w = h[8];
+  if (!Number.isFinite(w) || Math.abs(w) < 1e-9) return 'none';
+  const n = h.map((v) => v / w);
+  // Embed the 3x3 planar homography into a 4x4 matrix3d, column-major, z untouched.
+  return `matrix3d(${[n[0], n[3], 0, n[6], n[1], n[4], 0, n[7], 0, 0, 1, 0, n[2], n[5], 0, n[8]].join(', ')})`;
+};
+
 /**
- * Returns a CSS `matrix3d(...)` string that warps a `width x height`
- * rectangle (top-left origin) so its four corners land on
- * `corners.{topLeft,topRight,bottomLeft,bottomRight}` offsets from their
- * un-warped positions. Falls back to `none` if the solve degenerates.
+ * THE standard way to hang a flat texture (a painting) onto a calibrated
+ * wall. `naturalWidth/naturalHeight` are the source image's own pixel size
+ * (so pinning is independent of whatever CSS width/height the <Img> is
+ * given — always pin from the image's native box). `corners` are the four
+ * ABSOLUTE target points in the plate's pixel space, exactly as a Room
+ * Kit's `room-kit.json` -> `canvasCorners` gives them. This is what every
+ * RoomScene call site should use — it is what a bake script measures and
+ * what the painting warps into, with nothing hand-tuned in between.
  */
-export const cornerPinMatrix3d = (width: number, height: number, corners: PerspectiveCorners): string => {
+export const cornerPinAbsolute = (naturalWidth: number, naturalHeight: number, corners: AbsoluteCorners): string => {
+  const { topLeft, topRight, bottomRight, bottomLeft } = corners;
+  const h = general2DProjection(
+    0, 0, naturalWidth, 0, 0, naturalHeight, naturalWidth, naturalHeight,
+    topLeft[0], topLeft[1], topRight[0], topRight[1], bottomLeft[0], bottomLeft[1], bottomRight[0], bottomRight[1],
+  );
+  return toMatrix3d(h);
+};
+
+/**
+ * Legacy/manual variant: corners are OFFSETS from the rectangle's own
+ * un-warped position (placement.json's old `perspective` shape). Kept for
+ * one-off hand nudges outside the Room Kit pipeline; prefer
+ * `cornerPinAbsolute` for anything calibrated by the bake script.
+ */
+export const cornerPinOffsets = (width: number, height: number, corners: PerspectiveCorners): string => {
   const [tlx, tly] = corners.topLeft;
   const [trx, trY] = corners.topRight;
   const [blx, bly] = corners.bottomLeft;
   const [brx, bry] = corners.bottomRight;
-
   const h = general2DProjection(
     0, 0, width, 0, 0, height, width, height,
     tlx, tly, width + trx, trY, blx, height + bly, width + brx, height + bry,
   );
-
-  const w = h[8];
-  if (!Number.isFinite(w) || Math.abs(w) < 1e-9) return 'none';
-  for (let i = 0; i < 9; i++) h[i] /= w;
-
-  // Embed the 3x3 planar homography into a 4x4 matrix3d, column-major,
-  // leaving z untouched.
-  return [
-    'matrix3d(',
-    [h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, h[8]].join(', '),
-    ')',
-  ].join('');
+  return toMatrix3d(h);
 };

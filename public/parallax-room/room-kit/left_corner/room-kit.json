@@ -1,0 +1,64 @@
+{
+  "view": "left_corner",
+  "sourceSize": [
+    1086,
+    1448
+  ],
+  "canvasCorners": {
+    "topLeft": [
+      377.17,
+      390.46
+    ],
+    "topRight": [
+      658.1,
+      439.33
+    ],
+    "bottomRight": [
+      658.1,
+      750.14
+    ],
+    "bottomLeft": [
+      377.17,
+      751.34
+    ]
+  },
+  "relight": {
+    "brightness": 0.5441,
+    "tintR": 1.1876,
+    "tintG": 1.0546,
+    "tintB": 0.7577
+  },
+  "calibration": {
+    "plate_src": "../../public/parallax-room/layers/left_corner_background.png",
+    "f": 1250,
+    "cx": 543,
+    "top": [
+      [
+        95,
+        170
+      ],
+      [
+        800,
+        345
+      ]
+    ],
+    "bottom": [
+      [
+        95,
+        1115
+      ],
+      [
+        950,
+        977
+      ]
+    ],
+    "seam": 522,
+    "sofa_top": 818,
+    "shadow": [
+      0.05,
+      -0.06
+    ],
+    "canvas_m": 1.25,
+    "above_sofa_m": 0.22
+  }
+}

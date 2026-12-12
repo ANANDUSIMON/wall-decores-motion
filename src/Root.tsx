@@ -25,6 +25,8 @@ import { ThisOrThis } from './ToT/ToT';
 import { DURATION as TOT_DURATION, FPS as TOT_FPS, W as TOT_W, H as TOT_H } from './ToT/config';
 import { ParallaxRoom } from './ParallaxRoom';
 import { RoomStoryML } from './RoomStoryML/RoomStoryML';
+import { ColourStoryML } from './ColourStoryML/ColourStoryML';
+import { DURATION as CS_DURATION, FPS as CS_FPS, W as CS_W, H as CS_H } from './ColourStoryML/config';
 import { DURATION as RS_DURATION, FPS as RS_FPS, W as RS_W, H as RS_H } from './RoomStoryML/config';
 import { DURATION_FRAMES as PR_DURATION, FPS as PR_FPS, WIDTH as PR_W, HEIGHT as PR_H } from './ParallaxRoom/timeline';
 import { CarMountainDrive, FPS as CMD_FPS, WIDTH as CMD_W, HEIGHT as CMD_H, DURATION as CMD_DURATION } from './CarMountainDrive';
@@ -207,6 +209,16 @@ export const RemotionRoot: React.FC = () => (
       fps={CMD_FPS}
       width={CMD_W}
       height={CMD_H}
+    />
+    {/* 40s vertical reel — "Colour Story", exciting Malayalam Gemini VO (Fenrir), Revoy brush mattes, 1080x1920 30fps */}
+    <Composition
+      id="ColourStoryML"
+      component={ColourStoryML}
+      durationInFrames={CS_DURATION}
+      fps={CS_FPS}
+      width={CS_W}
+      height={CS_H}
+      defaultProps={{ withAudio: true }}
     />
   </>
 );

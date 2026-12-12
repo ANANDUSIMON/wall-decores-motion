@@ -24,6 +24,7 @@ import { DURATION as WR_DURATION, FPS as WR_FPS, W as WR_W, H as WR_H } from './
 import { ThisOrThis } from './ToT/ToT';
 import { DURATION as TOT_DURATION, FPS as TOT_FPS, W as TOT_W, H as TOT_H } from './ToT/config';
 import { ParallaxRoom } from './ParallaxRoom';
+import { RoomCollection, RC_DURATION, RC_FPS, RC_WIDTH, RC_HEIGHT } from './RoomCollection';
 import { DURATION_FRAMES as PR_DURATION, FPS as PR_FPS, WIDTH as PR_W, HEIGHT as PR_H } from './ParallaxRoom/timeline';
 
 /**
@@ -184,6 +185,15 @@ export const RemotionRoot: React.FC = () => (
       fps={PR_FPS}
       width={PR_W}
       height={PR_H}
+    />
+    {/* 40s vertical reel — "Room Collection", 2160x3840 30fps: 5 paintings, orbit parallax, on-wall size callouts */}
+    <Composition
+      id="RoomCollection"
+      component={RoomCollection}
+      durationInFrames={RC_DURATION}
+      fps={RC_FPS}
+      width={RC_WIDTH}
+      height={RC_HEIGHT}
     />
   </>
 );

@@ -1,0 +1,66 @@
+[
+ {
+  "name": "t00",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.7,
+  "raw_s": 2.72,
+  "final_s": 2.02
+ },
+ {
+  "name": "t01",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.7,
+  "raw_s": 2.72,
+  "final_s": 2.27
+ },
+ {
+  "name": "t02",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.7,
+  "raw_s": 3.861,
+  "final_s": 3.541
+ },
+ {
+  "name": "t03",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.7,
+  "raw_s": 2.112,
+  "final_s": 1.942
+ },
+ {
+  "name": "t04",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.7,
+  "raw_s": 4.224,
+  "final_s": 3.814
+ },
+ {
+  "name": "t05",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.7,
+  "raw_s": 4.352,
+  "final_s": 4.012
+ },
+ {
+  "name": "t06",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.7,
+  "raw_s": 1.931,
+  "final_s": 1.681
+ },
+ {
+  "name": "t07",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.7,
+  "raw_s": 3.627,
+  "final_s": 3.457
+ }
+]

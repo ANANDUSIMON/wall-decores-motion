@@ -27,6 +27,7 @@ import { ParallaxRoom } from './ParallaxRoom';
 import { RoomStoryML } from './RoomStoryML/RoomStoryML';
 import { DURATION as RS_DURATION, FPS as RS_FPS, W as RS_W, H as RS_H } from './RoomStoryML/config';
 import { DURATION_FRAMES as PR_DURATION, FPS as PR_FPS, WIDTH as PR_W, HEIGHT as PR_H } from './ParallaxRoom/timeline';
+import { CarMountainDrive, FPS as CMD_FPS, WIDTH as CMD_W, HEIGHT as CMD_H, DURATION as CMD_DURATION } from './CarMountainDrive';
 
 /**
  * Each shot is registered as its own composition as well as part of the
@@ -196,6 +197,16 @@ export const RemotionRoot: React.FC = () => (
       width={RS_W}
       height={RS_H}
       defaultProps={{ withAudio: true }}
+    />
+    {/* 20s stylized toon-shaded car drive through low-poly mountain terrain,
+        5 cinematic camera angles — not photorealistic, renders fine on CPU */}
+    <Composition
+      id="CarMountainDrive"
+      component={CarMountainDrive}
+      durationInFrames={CMD_DURATION}
+      fps={CMD_FPS}
+      width={CMD_W}
+      height={CMD_H}
     />
   </>
 );

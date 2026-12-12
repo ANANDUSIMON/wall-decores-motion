@@ -24,6 +24,8 @@ import { DURATION as WR_DURATION, FPS as WR_FPS, W as WR_W, H as WR_H } from './
 import { ThisOrThis } from './ToT/ToT';
 import { DURATION as TOT_DURATION, FPS as TOT_FPS, W as TOT_W, H as TOT_H } from './ToT/config';
 import { ParallaxRoom } from './ParallaxRoom';
+import { RoomStoryML } from './RoomStoryML/RoomStoryML';
+import { DURATION as RS_DURATION, FPS as RS_FPS, W as RS_W, H as RS_H } from './RoomStoryML/config';
 import { DURATION_FRAMES as PR_DURATION, FPS as PR_FPS, WIDTH as PR_W, HEIGHT as PR_H } from './ParallaxRoom/timeline';
 
 /**
@@ -184,6 +186,16 @@ export const RemotionRoot: React.FC = () => (
       fps={PR_FPS}
       width={PR_W}
       height={PR_H}
+    />
+    {/* 40s vertical reel — "Room Story", Malayalam Gemini VO (Kore), 1080x1920 30fps */}
+    <Composition
+      id="RoomStoryML"
+      component={RoomStoryML}
+      durationInFrames={RS_DURATION}
+      fps={RS_FPS}
+      width={RS_W}
+      height={RS_H}
+      defaultProps={{ withAudio: true }}
     />
   </>
 );

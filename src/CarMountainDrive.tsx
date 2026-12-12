@@ -2,9 +2,23 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
-import { EffectComposer, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing';
+import { Sky } from '@react-three/drei';
+import { EffectComposer, Bloom, Vignette, ToneMapping, N8AO } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+
+// Deterministic seeded PRNG (mulberry32) — never Math.random(), so every
+// parallel render worker scatters the exact same trees/rocks every time.
+function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 // ───────────────────────── Timeline ─────────────────────────
 export const FPS = 30;
@@ -43,6 +57,90 @@ function terrainColor(h: number): [number, number, number] {
   const t = Math.max(0, h + 2) / 2.5;
   return [0.2 + t * 0.12, 0.38 + t * 0.22, 0.18 + t * 0.08];
 }
+
+// ───────────────────────── Scattered low-poly trees + rocks ─────────────────────────
+// Deterministic placement via mulberry32 (seeded hash), kept off the road valley.
+type Placement = { x: number; z: number; y: number; scale: number; rot: number };
+
+function scatterPlacements(seed: number, count: number, minDist: number): Placement[] {
+  const rand = mulberry32(seed);
+  const out: Placement[] = [];
+  let tries = 0;
+  while (out.length < count && tries < count * 20) {
+    tries++;
+    const x = (rand() - 0.5) * TERRAIN_SIZE * 0.92;
+    const z = (rand() - 0.5) * TERRAIN_SIZE * 0.92;
+    const roadDist = Math.abs(z - Math.sin(x * 0.08) * 6);
+    if (roadDist < minDist) continue; // keep clear of the road valley
+    const y = ridgeHeight(x, z);
+    if (y > 7) continue; // no trees above the snow line
+    out.push({ x, z, y, scale: 0.7 + rand() * 0.6, rot: rand() * Math.PI * 2 });
+  }
+  return out;
+}
+
+const PINE_PLACEMENTS = scatterPlacements(1337, 90, 8.5);
+const ROCK_PLACEMENTS = scatterPlacements(4242, 40, 7.5);
+
+const Pines: React.FC = () => {
+  const trunkRef = React.useRef<THREE.InstancedMesh>(null);
+  const leafRef = React.useRef<THREE.InstancedMesh>(null);
+  useMemo(() => {
+    const m = new THREE.Matrix4();
+    PINE_PLACEMENTS.forEach((p, i) => {
+      m.compose(
+        new THREE.Vector3(p.x, p.y + 0.35 * p.scale, p.z),
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.rot),
+        new THREE.Vector3(p.scale, p.scale, p.scale),
+      );
+      trunkRef.current?.setMatrixAt(i, m);
+      m.compose(
+        new THREE.Vector3(p.x, p.y + 1.1 * p.scale, p.z),
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.rot),
+        new THREE.Vector3(p.scale, p.scale, p.scale),
+      );
+      leafRef.current?.setMatrixAt(i, m);
+    });
+    trunkRef.current && (trunkRef.current.instanceMatrix.needsUpdate = true);
+    leafRef.current && (leafRef.current.instanceMatrix.needsUpdate = true);
+  }, []);
+
+  return (
+    <group>
+      <instancedMesh ref={trunkRef} args={[undefined, undefined, PINE_PLACEMENTS.length]} castShadow>
+        <cylinderGeometry args={[0.08, 0.1, 0.7, 6]} />
+        <meshStandardMaterial color="#5a3d26" flatShading roughness={0.9} />
+      </instancedMesh>
+      <instancedMesh ref={leafRef} args={[undefined, undefined, PINE_PLACEMENTS.length]} castShadow>
+        <coneGeometry args={[0.55, 1.5, 7]} />
+        <meshStandardMaterial color="#2f6b40" flatShading roughness={0.85} />
+      </instancedMesh>
+    </group>
+  );
+};
+
+const Rocks: React.FC = () => {
+  const ref = React.useRef<THREE.InstancedMesh>(null);
+  useMemo(() => {
+    const m = new THREE.Matrix4();
+    ROCK_PLACEMENTS.forEach((p, i) => {
+      m.compose(
+        new THREE.Vector3(p.x, p.y + 0.18 * p.scale, p.z),
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0.3, 1, 0.2), p.rot),
+        new THREE.Vector3(p.scale * 0.6, p.scale * 0.5, p.scale * 0.6),
+      );
+      ref.current?.setMatrixAt(i, m);
+    });
+    ref.current && (ref.current.instanceMatrix.needsUpdate = true);
+  }, []);
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, ROCK_PLACEMENTS.length]} castShadow receiveShadow>
+      <icosahedronGeometry args={[0.6, 0]} />
+      <meshStandardMaterial color="#8a8680" flatShading roughness={1} />
+    </instancedMesh>
+  );
+};
 
 const Terrain: React.FC = () => {
   const geometry = useMemo(() => {
@@ -255,13 +353,15 @@ const CameraRig: React.FC<{ frame: number }> = ({ frame }) => {
 // ───────────────────────── Scene ─────────────────────────
 const Scene: React.FC<{ frame: number }> = ({ frame }) => (
   <>
-    <color attach="background" args={['#aee3f5']} />
+    <Sky sunPosition={[12, 18, 6]} turbidity={3} rayleigh={1.2} mieCoefficient={0.01} mieDirectionalG={0.9} />
     <fog attach="fog" args={['#cfe9f2', 25, 70]} />
     <ambientLight intensity={0.55} color="#fff6e6" />
     <directionalLight position={[12, 18, 6]} intensity={1.4} color="#fff2d8" castShadow />
     <directionalLight position={[-10, 6, -8]} intensity={0.3} color="#bcd8ff" />
     <CameraRig frame={frame} />
     <Terrain />
+    <Pines />
+    <Rocks />
     <Road />
     <DrivingCar frame={frame} />
   </>
@@ -275,7 +375,8 @@ export const CarMountainDrive: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: '#aee3f5' }}>
       <ThreeCanvas width={width} height={height} shadows flat dpr={1}>
         <Scene frame={frame} />
-        <EffectComposer multisampling={0} enableNormalPass={false}>
+        <EffectComposer multisampling={0} enableNormalPass>
+          <N8AO aoRadius={1.2} intensity={2.2} distanceFalloff={1} color="#1a140e" />
           <Bloom intensity={0.3} luminanceThreshold={0.88} luminanceSmoothing={0.2} mipmapBlur />
           <Vignette offset={0.25} darkness={0.4} eskil={false} />
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />

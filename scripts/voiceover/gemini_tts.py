@@ -13,7 +13,8 @@ ap.add_argument("--out-dir"); ap.add_argument("--list-voices", action="store_tru
 a = ap.parse_args()
 key = "".join((os.environ.get("GEMINI_API_KEY") or "").split())
 if not key: sys.exit("GEMINI_API_KEY missing")
-client = genai.Client(api_key=key, http_options={"api_version": "v1beta"})
+# 90 s per request: a few calls never return (seen on runs g1, g2, c1), which held the job to its timeout.
+client = genai.Client(api_key=key, http_options={"api_version": "v1beta", "timeout": 90_000})
 
 if a.list_voices:
     try:
@@ -38,11 +39,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 L = json.load(open(a.lines, encoding="utf-8")); os.makedirs(a.out_dir, exist_ok=True); log = {}
 def job(voice, k, meta):
     vd = os.path.join(a.out_dir, voice); os.makedirs(vd, exist_ok=True); t0 = time.time()
-    try:
-        wav = synth(meta["text"], voice); open(os.path.join(vd, f"{k}.wav"), "wb").write(wav)
-        return f"{voice}/{k}", {"bytes": len(wav), "s": round(time.time() - t0, 1)}
-    except Exception as e:
-        return f"{voice}/{k}", {"error": f"{type(e).__name__}: {str(e)[:300]}"}
+    err = None
+    for attempt in range(3):  # retry a timed-out / failed call
+        try:
+            wav = synth(meta["text"], voice); open(os.path.join(vd, f"{k}.wav"), "wb").write(wav)
+            return f"{voice}/{k}", {"bytes": len(wav), "s": round(time.time() - t0, 1), "attempts": attempt + 1}
+        except Exception as e:
+            err = f"{type(e).__name__}: {str(e)[:300]}"; print(f"[gemini] {voice}/{k} attempt {attempt + 1} failed: {err}", flush=True); time.sleep(3)
+    return f"{voice}/{k}", {"error": err}
 with ThreadPoolExecutor(max_workers=8) as ex:
     futs = [ex.submit(job, v, k, m) for v in a.voices.split(",") for k, m in L.items()]
     for f in as_completed(futs):

@@ -27,6 +27,8 @@ import { ParallaxRoom } from './ParallaxRoom';
 import { RoomStoryML } from './RoomStoryML/RoomStoryML';
 import { ColourStoryML } from './ColourStoryML/ColourStoryML';
 import { DURATION as CS_DURATION, FPS as CS_FPS, W as CS_W, H as CS_H } from './ColourStoryML/config';
+import { HookStoryML } from './HookStoryML/HookStoryML';
+import { DURATION as HS_DURATION, FPS as HS_FPS, W as HS_W, H as HS_H } from './HookStoryML/config';
 import { DURATION as RS_DURATION, FPS as RS_FPS, W as RS_W, H as RS_H } from './RoomStoryML/config';
 import { DURATION_FRAMES as PR_DURATION, FPS as PR_FPS, WIDTH as PR_W, HEIGHT as PR_H } from './ParallaxRoom/timeline';
 import { VoxStyleExplainer, VOX_FPS, VOX_W, VOX_H, VOX_DURATION } from './vox/VoxStyleExplainer';
@@ -242,6 +244,18 @@ export const RemotionRoot: React.FC = () => (
       fps={VOX2_FPS}
       width={VOX2_W}
       height={VOX2_H}
+    />
+    {/* 40s vertical reel — "Hook Story", bold-showcase Malayalam Gemini VO, 4 premium
+        rooms with their own already-framed art (bedroom/living/penthouse/dining),
+        measured swatch alignment + colour-synced brush strokes, 1080x1920 30fps */}
+    <Composition
+      id="HookStoryML"
+      component={HookStoryML}
+      durationInFrames={HS_DURATION}
+      fps={HS_FPS}
+      width={HS_W}
+      height={HS_H}
+      defaultProps={{ withAudio: true }}
     />
   </>
 );

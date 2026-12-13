@@ -1,0 +1,102 @@
+[
+ {
+  "name": "t00",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 0.373,
+  "final_s": 0.253
+ },
+ {
+  "name": "t01",
+  "error": "Calculated padded input size per channel: (6). Kernel size: (7). Kernel size can't be greater than actual input size"
+ },
+ {
+  "name": "t02",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 0.907,
+  "final_s": 0.827
+ },
+ {
+  "name": "t03",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 0.907,
+  "final_s": 0.907
+ },
+ {
+  "name": "t04",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 0.288,
+  "final_s": 0.288
+ },
+ {
+  "name": "t05",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 0.725,
+  "final_s": 0.725
+ },
+ {
+  "name": "t06",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 2.24,
+  "final_s": 2.0
+ },
+ {
+  "name": "t07",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 0.597,
+  "final_s": 0.407
+ },
+ {
+  "name": "t08",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 1.045,
+  "final_s": 1.045
+ },
+ {
+  "name": "t09",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 0.597,
+  "final_s": 0.467
+ },
+ {
+  "name": "t10",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 0.373,
+  "final_s": 0.333
+ },
+ {
+  "name": "t11",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 0.949,
+  "final_s": 0.749
+ },
+ {
+  "name": "t12",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.95,
+  "raw_s": 2.155,
+  "final_s": 2.035
+ }
+]

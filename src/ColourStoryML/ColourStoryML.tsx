@@ -275,6 +275,33 @@ const SceneLayer: React.FC<{ s: Scene; t: number }> = ({ s, t }) => {
 
 // ── big coloured headlines on a painted swatch ───────────────
 const LEAD = 0.1;
+// Revoy's 5 real scanned textures, one per beat (cycled) instead of always the same
+// file — each swatch's grain is genuinely different, not a repeated single asset.
+const REVOY = [
+  "1DryStroke", "2Chaos", "3Watercolortexture", "4Weteffect", "5watercoloreffects",
+].map((n) => `brush/revoy/texture-traditional_${n}_deevad.png`);
+
+/** Swatch base tone: a dark, desaturated version of the headline's own color (same
+ * hue family), not one flat near-black for every beat — the paint reads as mixed
+ * *from* that color rather than an unrelated backdrop behind it. */
+const swatchTone = (hex: string, lightness = 0.14) => {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, bch = (n & 255) / 255;
+  const max = Math.max(r, g, bch), min = Math.min(r, g, bch);
+  let h = 0; const d = max - min;
+  if (d) {
+    if (max === r) h = ((g - bch) / d) % 6;
+    else if (max === g) h = (bch - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  const s = 0.5; const l = lightness;
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [r2, g2, b2] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  const to255 = (v: number) => Math.round((v + m) * 255).toString(16).padStart(2, "0");
+  return `#${to255(r2)}${to255(g2)}${to255(b2)}`;
+};
+
 const Headline: React.FC<{ t: number; frame: number }> = ({ t, frame }) => (
   <>
     {BEATS.map((b, i) => {
@@ -284,11 +311,19 @@ const Headline: React.FC<{ t: number; frame: number }> = ({ t, frame }) => (
       const out = prog(t, end - 0.16, end, INOUT);
       const size = beatSize(b);
       const lh = size * 1.32;
-      const sh = b.lines.length * lh + 120;
-      const sw = 1010;
+      const PAD_X = 80, PAD_Y = 60;
+      // Swatch width measured from the actual shaped glyph widths (glyphs.json), not guessed —
+      // this was the bug: every beat used a fixed 1010px bar regardless of how short its text was.
+      const textW = Math.max(...b.lines.map((ln) => {
+        const g = GLYPHS[`${ln}|800`];
+        return g ? (g.width / g.upem) * size : 0;
+      }));
+      const sw = Math.round(Math.min(1010, Math.max(420, textW + PAD_X * 2)));
+      const sh = b.lines.length * lh + PAD_Y * 2;
       const sp = prog(t, a - 0.04, a + 0.32, Easing.bezier(0.3, 0.1, 0.3, 1));
       const uid = `hl${i}`;
       const top = b.band === "bottom" ? H - SAFE_BOTTOM - 30 - sh : b.band === "mid" ? H / 2 - sh / 2 : SAFE_TOP + 70;
+      const swatchColor = b.swatch ?? swatchTone(b.color);
       return (
         <div key={i} style={{ position: "absolute", left: (W - sw) / 2, top, width: sw, height: sh, opacity: 1 - out, transform: `translateY(${-30 * out}px)` }}>
           <svg width={sw} height={sh} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
@@ -300,13 +335,13 @@ const Headline: React.FC<{ t: number; frame: number }> = ({ t, frame }) => (
             </defs>
             <g mask={`url(#${uid}-s)`}>
               <g mask={`url(#${uid}-p)`}>
-                <rect width={sw} height={sh} fill={b.swatch ?? C.ink} opacity={0.93} />
-                {/* Revoy's dry-brush streaks show through the swatch paint */}
-                <image href={staticFile("brush/revoy/texture-traditional_1DryStroke_deevad.png")} x={0} y={-sh} width={sw} height={sw * 1.53} preserveAspectRatio="none" opacity={0.1} />
+                <rect width={sw} height={sh} fill={swatchColor} opacity={0.93} />
+                {/* Revoy's dry-brush streaks show through the swatch paint — a different real scan per beat */}
+                <image href={staticFile(REVOY[i % REVOY.length])} x={0} y={-sh} width={sw} height={sw * 1.53} preserveAspectRatio="none" opacity={0.13} />
               </g>
             </g>
           </svg>
-          <div style={{ position: "absolute", left: -36, top: 58, width: sw, textAlign: "center" }}>
+          <div style={{ position: "absolute", left: 0, top: PAD_Y - 2, width: sw, textAlign: "center" }}>
             {b.lines.map((ln, j) => {
               const la = b.lineAt?.[j] ? T[b.lineAt[j] as string] - LEAD : a + 0.06 + j * 0.1;
               const sprg = spring({ frame: frame - Math.round(la * FPS), fps: FPS, config: { damping: 11, stiffness: 170, mass: 0.6 } });

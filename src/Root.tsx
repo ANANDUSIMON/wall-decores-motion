@@ -230,7 +230,7 @@ export const RemotionRoot: React.FC = () => (
       fps={VOX_FPS}
       width={VOX_W}
       height={VOX_H}
-      defaultProps={{ previewNarration: false }}
+      defaultProps={{ withAudio: true }}
     />
   </>
 );

@@ -3,6 +3,9 @@ name: Render Vox Style Explainer
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   render:
     name: Render VoxStyleExplainer
@@ -49,3 +52,13 @@ jobs:
           name: final-video
           path: out/vox-style-explainer.mp4
           retention-days: 30
+
+      - name: Commit finished MP4 to renders/
+        run: |
+          mkdir -p renders
+          cp out/vox-style-explainer.mp4 renders/vox-style-explainer.mp4
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add renders/vox-style-explainer.mp4
+          git commit -m "Render: vox-style-explainer.mp4 (1080x1920)" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

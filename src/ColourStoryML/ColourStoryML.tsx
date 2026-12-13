@@ -1,7 +1,37 @@
 import React from "react";
 import { AbsoluteFill, Audio, Easing, random, spring, staticFile, useCurrentFrame } from "remotion";
-import { ML } from "./fonts";
+import "./fonts";
 import { BEATS, C, EASE, FPS, H, INOUT, ROOMS, RoomId, SAFE_BOTTOM, SAFE_TOP, T, VO_VOICE, W, beatSize } from "./config";
+import glyphsData from "./glyphs.json";
+
+// ── Malayalam text: pre-shaped vector glyphs, not live browser text ──────────
+// GitHub Actions' headless-Chromium build shapes this font's Malayalam text
+// incorrectly (confirmed against a local build that renders it fine) — a
+// renderer-specific text-shaping gap, not a @font-face/loading bug. Shaping it
+// ourselves (scripts/colour/shape_glyphs.py, HarfBuzz + fontTools outlines) and
+// drawing the result as plain SVG <path> data sidesteps browser text-shaping
+// altogether, so it looks identical on any Chromium build.
+type GlyphEntry = { glyphs: { d: string; x: number; y: number }[]; width: number; ascent: number; descent: number; upem: number };
+const GLYPHS = glyphsData as Record<string, GlyphEntry>;
+const Gly: React.FC<{ text: string; weight: 700 | 800; size: number; color: string; style?: React.CSSProperties }> = ({ text, weight, size, color, style }) => {
+  const g = GLYPHS[`${text}|${weight}`];
+  if (!g) return null;
+  const scale = size / g.upem;
+  return (
+    <svg
+      width={g.width * scale}
+      height={(g.ascent - g.descent) * scale}
+      viewBox={`0 ${-g.ascent} ${g.width} ${g.ascent - g.descent}`}
+      style={{ display: "inline-block", overflow: "visible", ...style }}
+    >
+      <g fill={color}>
+        {g.glyphs.map((gl, i) => (
+          <path key={i} d={gl.d} transform={`translate(${gl.x} ${gl.y})`} />
+        ))}
+      </g>
+    </svg>
+  );
+};
 
 // ── helpers ──────────────────────────────────────────────────
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -282,10 +312,12 @@ const Headline: React.FC<{ t: number; frame: number }> = ({ t, frame }) => (
               const sprg = spring({ frame: frame - Math.round(la * FPS), fps: FPS, config: { damping: 11, stiffness: 170, mass: 0.6 } });
               return (
                 <div key={j} style={{
-                  fontFamily: ML, fontWeight: 800, fontSize: size, lineHeight: `${lh}px`, color: b.color,
+                  lineHeight: `${lh}px`,
                   transform: `translateY(${(1 - sprg) * 46}px) scale(${0.55 + 0.45 * sprg})`, opacity: clamp01(sprg * 1.6),
-                  textShadow: `0 4px 0 rgba(0,0,0,0.35), 0 0 34px ${b.color}66`, whiteSpace: "nowrap",
-                }}>{ln}</div>
+                  filter: `drop-shadow(0 4px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 17px ${b.color}66)`,
+                }}>
+                  <Gly text={ln} weight={800} size={size} color={b.color} />
+                </div>
               );
             })}
           </div>
@@ -320,15 +352,14 @@ const EndType: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
         <div style={{ marginTop: 6, fontFamily: "Inter", fontWeight: 400, fontSize: 28, letterSpacing: "0.5em", color: C.cream, opacity: prog(t, a + 0.5, a + 1.0) }}>ARTISAN · COLLECTIVES</div>
       </div>
       <div style={{ position: "absolute", top: 735, width: W, textAlign: "center", opacity: l1, transform: `translateY(${24 * (1 - l1)}px)`,
-        fontFamily: ML, fontWeight: 700, fontSize: 64, lineHeight: 1.3, color: C.cream, textShadow: "0 3px 0 rgba(0,0,0,0.45)" }}>
-        നിങ്ങളുടെ ചുമരിന്
-        <br />
-        <span style={{ color: "#FFB44A", fontWeight: 800, fontSize: 84 }}>ജീവൻ നൽകാൻ,</span>
+        filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.45))" }}>
+        <div style={{ display: "flex", justifyContent: "center" }}><Gly text="നിങ്ങളുടെ ചുമരിന്" weight={700} size={64} color={C.cream} /></div>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 10 }}><Gly text="ജീവൻ നൽകാൻ," weight={800} size={84} color="#FFB44A" /></div>
       </div>
       <div style={{ position: "absolute", top: 1000, left: W / 2 - 460, width: 920, height: 140, borderRadius: 80, background: "linear-gradient(90deg,#FF7A52,#FFB44A)",
         display: "flex", alignItems: "center", justifyContent: "center", opacity: clamp01(l2 * 1.5), transform: `scale(${(0.5 + 0.5 * l2) * pulse})`,
-        boxShadow: "0 14px 40px rgba(255,122,82,0.45)", fontFamily: ML, fontWeight: 800, fontSize: 56, color: C.ink }}>
-        ഇന്നുതന്നെ മെസ്സേജ് ചെയ്യൂ!
+        boxShadow: "0 14px 40px rgba(255,122,82,0.45)" }}>
+        <Gly text="ഇന്നുതന്നെ മെസ്സേജ് ചെയ്യൂ!" weight={800} size={56} color={C.ink} />
       </div>
       <div style={{ position: "absolute", top: 1190, width: W, textAlign: "center", opacity: contact, fontFamily: "Inter", fontWeight: 500, fontSize: 30, color: C.cream, letterSpacing: "0.03em" }}>
         @wall_decores_artisan <span style={{ color: C.gold }}>·</span> 9037790012

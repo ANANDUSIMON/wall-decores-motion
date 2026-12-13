@@ -1,12 +1,14 @@
 import { cancelRender, continueRender, delayRender, staticFile } from "remotion";
 
-// Malayalam display face: Baloo Chettan 2 (OFL), as STATIC instances baked from the
-// variable font (scripts: fontTools.varLib.instancer). Registered under a digit-free
-// family name — "Baloo Chettan 2" unquoted is not a valid CSS family name.
-export const ML = "'BalooChettanML'";
+// Malayalam text in this composition is NOT rendered with a browser font: GitHub
+// Actions' headless-Chromium build shapes Baloo Chettan 2's Malayalam glyphs
+// incorrectly (confirmed against a different, working local build) — a renderer
+// text-shaping gap, not a font-loading bug, so no amount of @font-face tuning
+// fixes it. Instead every Malayalam string is pre-shaped to SVG <path> outlines
+// (scripts/colour/shape_glyphs.py, HarfBuzz + fontTools) and drawn directly —
+// see glyphs.json / the <Gly> component in ColourStoryML.tsx. Only the Latin
+// faces below are loaded as real browser fonts.
 const faces: [string, string, string][] = [
-  ["BalooChettanML", "800", "colour-ml/fonts/BalooChettan2-ExtraBold.ttf"],
-  ["BalooChettanML", "700", "colour-ml/fonts/BalooChettan2-Bold.ttf"],
   ["Cormorant Garamond", "600", "reel/fonts/cormorant-garamond-latin-600-normal.woff2"],
   ["Inter", "400", "reel/fonts/inter-latin-400-normal.woff2"],
   ["Inter", "500", "reel/fonts/inter-latin-500-normal.woff2"],
@@ -21,10 +23,6 @@ if (typeof document !== "undefined") {
       return f.load();
     }),
   )
-    .then(() => {
-      // Fail loudly rather than render blank Malayalam (a runner has no Malayalam fallback font).
-      if (!document.fonts.check(`800 100px ${ML}`, "മലയാളം")) throw new Error("BalooChettanML did not load for Malayalam");
-      continueRender(handle);
-    })
+    .then(() => continueRender(handle))
     .catch((e) => cancelRender(e));
 }

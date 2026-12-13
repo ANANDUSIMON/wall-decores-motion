@@ -30,6 +30,7 @@ import { DURATION as CS_DURATION, FPS as CS_FPS, W as CS_W, H as CS_H } from './
 import { DURATION as RS_DURATION, FPS as RS_FPS, W as RS_W, H as RS_H } from './RoomStoryML/config';
 import { DURATION_FRAMES as PR_DURATION, FPS as PR_FPS, WIDTH as PR_W, HEIGHT as PR_H } from './ParallaxRoom/timeline';
 import { VoxStyleExplainer, VOX_FPS, VOX_W, VOX_H, VOX_DURATION } from './vox/VoxStyleExplainer';
+import { VoxScaleRule, VOX2_FPS, VOX2_W, VOX2_H, VOX2_DURATION } from './vox2/VoxScaleRule';
 import { CarMountainDrive, FPS as CMD_FPS, WIDTH as CMD_W, HEIGHT as CMD_H, DURATION as CMD_DURATION } from './CarMountainDrive';
 
 /**
@@ -231,6 +232,16 @@ export const RemotionRoot: React.FC = () => (
       width={VOX_W}
       height={VOX_H}
       defaultProps={{ withAudio: true }}
+    />
+    {/* "Bigger, Not Better" — VOX-02, timed to src/vox2/timeline.ts
+        (spec: claude/vox-02-bigger-not-better-script.md) */}
+    <Composition
+      id="VoxScaleRule"
+      component={VoxScaleRule}
+      durationInFrames={VOX2_DURATION}
+      fps={VOX2_FPS}
+      width={VOX2_W}
+      height={VOX2_H}
     />
   </>
 );

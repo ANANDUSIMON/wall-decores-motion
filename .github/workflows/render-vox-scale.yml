@@ -1,0 +1,64 @@
+name: Render VOX-02 Bigger Not Better
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    name: Render VoxScaleRule
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Install Chrome for Remotion
+        run: npx remotion browser ensure
+
+      - name: Render VoxScaleRule
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts VoxScaleRule \
+            out/vox-scale-rule.mp4 \
+            --gl=swangle \
+            --codec h264 \
+            --crf 18 \
+            --pixel-format yuv420p \
+            --log verbose
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Verify frame count and duration
+        run: |
+          ffprobe -hide_banner -v error \
+            -select_streams v:0 \
+            -show_entries stream=nb_frames,width,height,r_frame_rate,codec_name \
+            -show_entries format=duration \
+            -of default=noprint_wrappers=1 \
+            out/vox-scale-rule.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: out/vox-scale-rule.mp4
+          retention-days: 30
+
+      - name: Commit finished MP4 to renders/
+        run: |
+          mkdir -p renders
+          cp out/vox-scale-rule.mp4 renders/vox-scale-rule.mp4
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add renders/vox-scale-rule.mp4
+          git commit -m "Render: vox-scale-rule.mp4 (1080x1920)" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

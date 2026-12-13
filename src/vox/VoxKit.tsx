@@ -58,7 +58,8 @@ export const CaptionPill: React.FC<{
 	fg: string;
 	top?: number;
 	holdGap?: number;
-}> = ({ t, chunks, font, bg, fg, top = 1612, holdGap = 0.7 }) => {
+	size?: number;
+}> = ({ t, chunks, font, bg, fg, top = 1612, holdGap = 0.7, size = 46 }) => {
 	let cur: Chunk | undefined;
 	for (let i = 0; i < chunks.length; i++) {
 		const c = chunks[i];
@@ -78,7 +79,7 @@ export const CaptionPill: React.FC<{
 					color: fg,
 					fontFamily: font,
 					fontWeight: 600,
-					fontSize: 46,
+					fontSize: size,
 					letterSpacing: 1,
 					textTransform: 'uppercase',
 					padding: '12px 30px 14px',

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
+import { VoxBrush, VB_FPS, VB_FRAMES, VB_H, VB_W } from './voxbrush/VoxBrush';
 import { ArtPaint, AP_FPS, AP_FRAMES, AP_H, AP_W } from './artpaint/ArtPaint';
 import { MountainPaint, MT_FPS, MT_FRAMES, MT_H, MT_W } from './mountain/MountainPaint';
 import { FPS, WIDTH, HEIGHT } from './theme';
@@ -261,5 +262,6 @@ export const RemotionRoot: React.FC = () => (
     />
       <Composition id="MountainPaint" component={MountainPaint} durationInFrames={MT_FRAMES} fps={MT_FPS} width={MT_W} height={MT_H} />
       <Composition id="ArtPaint" component={ArtPaint} durationInFrames={AP_FRAMES} fps={AP_FPS} width={AP_W} height={AP_H} />
+      <Composition id="VoxBrush" component={VoxBrush} durationInFrames={VB_FRAMES} fps={VB_FPS} width={VB_W} height={VB_H} />
     </>
 );

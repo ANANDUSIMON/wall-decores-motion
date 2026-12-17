@@ -1,5 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
+import { RadialPaint, RP_FPS, RP_FRAMES, RP_H, RP_W } from './radial/RadialPaint';
 import { HighlandPaint, HP_FPS, HP_FRAMES, HP_H, HP_W } from './highland/HighlandPaint';
 import { VoxBrush, VB_FPS, VB_FRAMES, VB_H, VB_W } from './voxbrush/VoxBrush';
 import { ArtPaint, AP_FPS, AP_FRAMES, AP_H, AP_W } from './artpaint/ArtPaint';
@@ -265,5 +266,6 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="ArtPaint" component={ArtPaint} durationInFrames={AP_FRAMES} fps={AP_FPS} width={AP_W} height={AP_H} />
       <Composition id="VoxBrush" component={VoxBrush} durationInFrames={VB_FRAMES} fps={VB_FPS} width={VB_W} height={VB_H} />
       <Composition id="HighlandPaint" component={HighlandPaint} durationInFrames={HP_FRAMES} fps={HP_FPS} width={HP_W} height={HP_H} />
+      <Composition id="RadialPaint" component={RadialPaint} durationInFrames={RP_FRAMES} fps={RP_FPS} width={RP_W} height={RP_H} />
     </>
 );

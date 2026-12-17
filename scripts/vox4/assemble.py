@@ -1,0 +1,127 @@
+"""VOX-04 assembler: measured LuxTTS lines -> src/vox4/timeline.ts + public/vox4/vo.wav.
+
+Run with `python3 -I scripts/vox4/assemble.py [--nominal]`.
+- Places lines on a pause grid (lead, in-beat gap, beat gap, specials), then scales the
+  gaps so the film is exactly 60.0 s with a 3.0 s tail (spec §0), within 0.6x-1.6x.
+- Splits each line into its kinetic "parts" using real pauses found in the wav
+  (ffmpeg silencedetect); falls back to character share when a pause isn't there.
+- Masters the voice: highpass 80 Hz, +1.5 dB at 4 kHz, light compression (spec §3).
+"""
+import json, os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+VDIR = os.path.join(ROOT, 'public/audio/voices/reel/vox4/V')
+LINES = json.load(open(os.path.join(ROOT, 'public/audio/vox-kinetic/lines-vox4.json')))
+FPS, TOTAL, LEAD, TAIL = 30, 60.0, 0.30, 3.0
+
+PARTS = {
+    'u01': ['Wait.', 'Is that a mountain range?!'],
+    'u02': ['Nope!', "That's paint."],
+    'u03': ['So how do you tell', 'a real painting,', 'from a flat print?'],
+    'u04': ['One test.', 'Ten seconds.'],
+    'u05': ['Grab any light.', 'Even your phone torch.'],
+    'u06': ['Move it across the surface.'],
+    'u07': ['A flat print?', 'Dead.', 'Nothing happens.'],
+    'u08': ['A real painting?', 'Whoa.', 'The shadows move with the light!'],
+    'u09': ['Every ridge is one knife stroke.'],
+    'u10': ['Each one throws its own shadow.'],
+    'u11': ['Lower the light,', 'and the shadows stretch longer.'],
+    'u12': ['Now put that on your wall.'],
+    'u13': ['Morning light.', 'Evening light.', 'Lamp light.'],
+    'u14': ['Same painting.', 'A different mood,', 'every single time.'],
+    'u15': ["A print can't do that.", 'Ever.'],
+    'u16': ["That's why texture costs more,", 'and lasts longer.'],
+    'u17': ['Save this test.', 'Try it on your own wall tonight!'],
+    'u18': ['And if you want one that does this,', 'Wall Decores.', 'Message us today.'],
+}
+# gap AFTER each line (s): beat boundaries get more air; the payoff gets a long look.
+BEAT_END = {'u02': 0.55, 'u04': 0.6, 'u06': 0.55, 'u07': 0.7, 'u08': 1.25, 'u10': 0.5, 'u11': 0.75,
+            'u13': 0.45, 'u14': 0.7, 'u15': 0.45, 'u16': 0.7, 'u17': 0.55}
+IN_BEAT = 0.32
+
+
+def dur(path):
+    return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path]).decode())
+
+
+def pauses(path):
+    out = subprocess.run(['ffmpeg', '-v', 'info', '-i', path, '-af', 'silencedetect=noise=-34dB:d=0.07', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr
+    st = [float(x) for x in re.findall(r'silence_start: (-?[\d.]+(?:e[-+]?\d+)?)', out)]
+    en = [float(x) for x in re.findall(r'silence_end: (-?[\d.]+(?:e[-+]?\d+)?)', out)]
+    return [(a, b) for a, b in zip(st, en)]
+
+
+def split(parts, d, ps):
+    """Part start times inside a line of length d."""
+    w = [len(p) + (6 if p.rstrip()[-1:] in '.!?,' else 0) for p in parts]
+    tot, acc, exp = sum(w), 0, []
+    for x in w[:-1]:
+        acc += x
+        exp.append(acc / tot * d)
+    starts = [0.0]
+    inner = [(a, b) for a, b in ps if 0.15 < a and b < d - 0.1]
+    # prefer the LONGEST pauses: n parts need the n-1 biggest gaps, if they sit near the expected boundaries
+    longest = sorted(sorted(inner, key=lambda ab: ab[1] - ab[0], reverse=True)[:len(exp)])
+    if len(longest) == len(exp) and all(abs((ab[0] + ab[1]) / 2 - e) < 0.7 for ab, e in zip(longest, exp)):
+        return [0.0] + [round(b - 0.02, 3) for a, b in longest]
+    for e in exp:
+        best = min(inner, key=lambda ab: abs((ab[0] + ab[1]) / 2 - e) - 1.5 * (ab[1] - ab[0]), default=None)
+        if best and abs((best[0] + best[1]) / 2 - e) < 0.45:
+            starts.append(round(best[1] - 0.02, 3))  # the next word starts as the pause ends
+            inner.remove(best)
+        else:
+            starts.append(round(e, 3))
+    return sorted(starts)
+
+
+def main():
+    nominal = '--nominal' in sys.argv or not os.path.isdir(VDIR)
+    ids = list(LINES)
+    d = {}
+    ps = {}
+    for i in ids:
+        wav = os.path.join(VDIR, f'{i}.wav')
+        if nominal:
+            d[i], ps[i] = LINES[i]['dur'], []
+        else:
+            d[i], ps[i] = dur(wav), pauses(wav)
+    gaps = [BEAT_END.get(i, IN_BEAT) for i in ids[:-1]]
+    speech = sum(d.values())
+    room = TOTAL - TAIL - LEAD - speech
+    k = max(0.6, min(1.6, room / sum(gaps)))
+    gaps = [g * k for g in gaps]
+    t, rows = LEAD, []
+    for n, i in enumerate(ids):
+        st = split(PARTS[i], d[i], ps[i])
+        rows.append({'id': i, 'text': LINES[i]['text'], 's': round(t, 3), 'e': round(t + d[i], 3),
+                     'parts': [{'text': p, 's': round(t + s0, 3)} for p, s0 in zip(PARTS[i], st)]})
+        t += d[i] + (gaps[n] if n < len(gaps) else 0)
+    end = rows[-1]['e'] + TAIL
+    frames = round(end * FPS)
+    src = ('// GENERATED by scripts/vox4/assemble.py — do not edit by hand.\n'
+           f'// source: {"NOMINAL target durations" if nominal else "measured LuxTTS wavs (reel/vox4)"}; gap scale {k:.3f}\n'
+           f'export const V4_FPS = {FPS};\nexport const V4_FRAMES = {frames};\n'
+           f'export const V4_NOMINAL = {str(nominal).lower()};\n'
+           f'export const V4_LINES = {json.dumps(rows, indent=1)} as const;\n')
+    open(os.path.join(ROOT, 'src/vox4/timeline.ts'), 'w').write(src)
+    print(f'{"nominal" if nominal else "measured"}: speech {speech:.2f}s gaps x{k:.3f} end {end:.2f}s = {frames} frames')
+    if not nominal:
+        # place + master the voice into one wav (48k stereo)
+        inputs, filt = [], []
+        for n, r in enumerate(rows):
+            inputs += ['-i', os.path.join(VDIR, f"{r['id']}.wav")]
+            ms = int(r['s'] * 1000)
+            filt.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=mono,adelay={ms}|{ms}[a{n}]')
+        mix = ''.join(f'[a{n}]' for n in range(len(rows)))
+        filt.append(f'{mix}amix=inputs={len(rows)}:normalize=0,highpass=f=80,equalizer=f=4000:t=q:w=1.2:g=1.5,'
+                    f'acompressor=threshold=-20dB:ratio=1.5:attack=8:release=120,apad=whole_dur={end:.3f},'
+                    f'atrim=0:{end:.3f},aformat=channel_layouts=stereo[out]')
+        os.makedirs(os.path.join(ROOT, 'public/vox4'), exist_ok=True)
+        subprocess.check_call(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ';'.join(filt), '-map', '[out]',
+                               '-ar', '48000', os.path.join(ROOT, 'public/vox4/vo.wav')])
+        for r in rows:
+            print(r['id'], r['s'], r['e'], [p['s'] for p in r['parts']], f"pauses={len(ps[r['id']])}")
+
+
+main()

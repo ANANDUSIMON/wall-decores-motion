@@ -33,6 +33,7 @@ import { DURATION as RS_DURATION, FPS as RS_FPS, W as RS_W, H as RS_H } from './
 import { DURATION_FRAMES as PR_DURATION, FPS as PR_FPS, WIDTH as PR_W, HEIGHT as PR_H } from './ParallaxRoom/timeline';
 import { VoxStyleExplainer, VOX_FPS, VOX_W, VOX_H, VOX_DURATION } from './vox/VoxStyleExplainer';
 import { VoxScaleRule, VOX2_FPS, VOX2_W, VOX2_H, VOX2_DURATION } from './vox2/VoxScaleRule';
+import { VoxKineticShadow, V4_FRAMES, V4_FPS, V4_W, V4_H } from './vox4/VoxKineticShadow';
 import { CarMountainDrive, FPS as CMD_FPS, WIDTH as CMD_W, HEIGHT as CMD_H, DURATION as CMD_DURATION } from './CarMountainDrive';
 
 /**
@@ -244,6 +245,17 @@ export const RemotionRoot: React.FC = () => (
       fps={VOX2_FPS}
       width={VOX2_W}
       height={VOX2_H}
+    />
+    {/* "The Shadow Test — Kinetic Cut" — VOX-04, 60 s, timed to src/vox4/timeline.ts
+        (spec: claude/vox-04-kinetic-shadow-60s-spec.md). Music only via render-vox-kinetic.yml. */}
+    <Composition
+      id="VoxKineticShadow"
+      component={VoxKineticShadow}
+      durationInFrames={V4_FRAMES}
+      fps={V4_FPS}
+      width={V4_W}
+      height={V4_H}
+      defaultProps={{ music: false }}
     />
     {/* 40s vertical reel — "Hook Story", bold-showcase Malayalam Gemini VO, 4 premium
         rooms with their own already-framed art (bedroom/living/penthouse/dining),

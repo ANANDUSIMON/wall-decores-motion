@@ -4,7 +4,7 @@
 //  - fixed-size caption pill, fixed centre (no per-phrase resize)
 //  - every effect is gated to its own window and returns to identity
 import React from 'react';
-import { Img, spring, staticFile } from 'remotion';
+import { Img, spring, staticFile, useCurrentFrame } from 'remotion';
 import { SERIF, SANS } from '../vox2/fonts';
 import { C } from '../vox2/kit';
 import { Relief, Torch } from './Relief';
@@ -208,30 +208,68 @@ export const Dial: React.FC<{ deg: number; x: number; y: number; r?: number }> =
 // ------------------------------------------------------------------ Home room (oat wall, calibrated in VOX-02 rooms.ts)
 export const OAT_ART = { x: 290, y: 736, w: 478, h: 319 }; // HOME_OAT.right, 60x40 in, 3:2
 export type Mood = 'day' | 'morning' | 'evening' | 'lamp';
-const MOODS: Record<Mood, { torch: Torch; ambient: number; warm: string; overlay?: React.CSSProperties; glow?: string }> = {
-	day: { torch: { x: 400, y: -900, z: 2600 }, ambient: 0.3, warm: '#ffffff' },
-	morning: { torch: { x: -1400, y: -700, z: 1300 }, ambient: 0.28, warm: '#f4f7ff', overlay: { background: '#9fb8ff', mixBlendMode: 'soft-light', opacity: 0.7 } },
-	evening: { torch: { x: -2400, y: 300, z: 520 }, ambient: 0.16, warm: '#ffc98a', overlay: { background: '#ff8a3c', mixBlendMode: 'multiply', opacity: 0.38 } },
-	lamp: { torch: { x: 1900, y: 1250, z: 700 }, ambient: 0.1, warm: '#ffb066', overlay: { background: '#1c0f07', mixBlendMode: 'multiply', opacity: 0.62 }, glow: 'radial-gradient(circle at 78% 66%, rgba(255,170,90,0.55), transparent 42%)' },
+type MoodSpec = {
+	torch: Torch; ambient: number; warm: string; gain: number;
+	wall?: React.CSSProperties; // grades the WALL only — never the painting
+	fg?: string; // CSS filter for foreground furniture
+	art: string; // CSS filter that makes the painting itself glow
+	bloom: number; // blurred, saturated copy screened over the painting
+	pool: string; // light pool on the painting (screen)
+	rim: string; // coloured light spilling onto the wall around the frame
+};
+const MOODS: Record<Mood, MoodSpec> = {
+	day: { torch: { x: 400, y: -900, z: 2600 }, ambient: 0.3, warm: '#ffffff', gain: 1.1, art: 'saturate(1.12) contrast(1.05)', bloom: 0.18,
+		pool: 'radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255,244,222,0.22), transparent 70%)', rim: 'transparent' },
+	morning: { torch: { x: -1300, y: -600, z: 900 }, ambient: 0.4, warm: '#e9f1ff', gain: 1.35,
+		wall: { background: '#9fb8ff', mixBlendMode: 'soft-light', opacity: 0.55 }, fg: 'brightness(1.02) saturate(0.95)',
+		art: 'saturate(1.35) contrast(1.12) brightness(1.1)', bloom: 0.42,
+		pool: 'linear-gradient(105deg, rgba(190,215,255,0.55) 0%, rgba(255,250,235,0.4) 40%, transparent 78%)',
+		rim: 'radial-gradient(ellipse 60% 55% at 22% 40%, rgba(170,200,255,0.5), transparent 70%)' },
+	evening: { torch: { x: -1900, y: 250, z: 420 }, ambient: 0.34, warm: '#ffc27a', gain: 1.5,
+		wall: { background: '#ff8a3c', mixBlendMode: 'multiply', opacity: 0.3 }, fg: 'brightness(0.78) sepia(0.4) saturate(1.4)',
+		art: 'saturate(1.55) contrast(1.15) brightness(1.2)', bloom: 0.55,
+		pool: 'linear-gradient(95deg, rgba(255,170,70,0.7) 0%, rgba(255,120,40,0.35) 45%, transparent 85%)',
+		rim: 'radial-gradient(ellipse 65% 60% at 12% 50%, rgba(255,150,60,0.6), transparent 70%)' },
+	lamp: { torch: { x: 1700, y: 900, z: 520 }, ambient: 0.3, warm: '#ffb45e', gain: 1.55,
+		wall: { background: '#140a05', mixBlendMode: 'multiply', opacity: 0.78 }, fg: 'brightness(0.4) sepia(0.5)',
+		art: 'saturate(1.6) contrast(1.2) brightness(1.3)', bloom: 0.6,
+		pool: 'radial-gradient(ellipse 62% 70% at 82% 55%, rgba(255,190,100,0.8), rgba(255,150,60,0.3) 55%, transparent 85%)',
+		rim: 'radial-gradient(ellipse 55% 50% at 78% 60%, rgba(255,160,80,0.65), transparent 72%)' },
 };
 export const Room: React.FC<{ mood: Mood; reveal?: number; zoom?: number }> = ({ mood, reveal = 1, zoom = 1 }) => {
+	const f = useCurrentFrame();
 	const m = MOODS[mood];
 	const s = OAT_ART.w / 1536;
 	const cx = OAT_ART.x + OAT_ART.w / 2;
 	const cy = OAT_ART.y + OAT_ART.h / 2;
+	// light breathes + drifts slowly so the paint keeps catching it (no hold-still dead frames)
+	const drift = Math.sin(f / 22);
+	const torch = { x: m.torch.x + drift * 160, y: m.torch.y + Math.cos(f / 31) * 90, z: m.torch.z };
+	const breathe = 0.9 + 0.1 * Math.sin(f / 9);
+	const box: React.CSSProperties = { position: 'absolute', left: OAT_ART.x, top: OAT_ART.y, width: OAT_ART.w, height: OAT_ART.h };
 	return (
 		<div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
 			<div style={{ position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: `${cx}px ${cy}px` }}>
-				<Img src={staticFile('vox2/oat-bg.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920 }} />
-				{/* soft cast shadow of the canvas on the wall */}
-				<div style={{ position: 'absolute', left: OAT_ART.x + 10, top: OAT_ART.y + 14, width: OAT_ART.w, height: OAT_ART.h, boxShadow: '0 18px 34px rgba(0,0,0,0.35)', opacity: reveal }} />
-				<div style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, clipPath: `inset(${OAT_ART.y}px ${1080 - OAT_ART.x - OAT_ART.w * reveal}px ${1920 - OAT_ART.y - OAT_ART.h}px ${OAT_ART.x}px)` }}>
-					<Relief id={`room-${mood}`} color="vox4/N10.jpg" height="vox4/N10-h.png" w={1536} h={1024} relief={10} torch={m.torch} ambient={m.ambient} warm={m.warm} spec={0.25}
-						style={{ transform: `translate(${OAT_ART.x}px, ${OAT_ART.y}px) scale(${s})` }} />
+				{/* wall (graded on its own so the painting is not dimmed with it) */}
+				<div style={{ position: 'absolute', inset: 0, isolation: 'isolate' }}>
+					<Img src={staticFile('vox2/oat-bg.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920 }} />
+					<Img src={staticFile('vox2/oat-fg.png')} style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920 }} />
+					{m.wall && <div style={{ position: 'absolute', inset: 0, ...m.wall }} />}
+					{/* coloured light spilling on the wall around the frame */}
+					<div style={{ position: 'absolute', left: OAT_ART.x - 260, top: OAT_ART.y - 220, width: OAT_ART.w + 520, height: OAT_ART.h + 440, background: m.rim, mixBlendMode: 'screen', opacity: reveal * breathe }} />
 				</div>
-				<Img src={staticFile('vox2/oat-fg.png')} style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920 }} />
-				{m.overlay && <div style={{ position: 'absolute', inset: 0, ...m.overlay }} />}
-				{m.glow && <div style={{ position: 'absolute', inset: 0, background: m.glow, mixBlendMode: 'screen' }} />}
+				{/* soft cast shadow of the canvas on the wall */}
+				<div style={{ ...box, left: OAT_ART.x + 10, top: OAT_ART.y + 14, boxShadow: '0 18px 34px rgba(0,0,0,0.35)', opacity: reveal }} />
+				<div style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, clipPath: `inset(${OAT_ART.y}px ${1080 - OAT_ART.x - OAT_ART.w * reveal}px ${1920 - OAT_ART.y - OAT_ART.h}px ${OAT_ART.x}px)` }}>
+					<div style={{ position: 'absolute', inset: 0, filter: m.art }}>
+						<Relief id={`room-${mood}`} color="vox4/N10.jpg" height="vox4/N10-h.png" w={1536} h={1024} relief={10} torch={torch} ambient={m.ambient} gain={m.gain} warm={m.warm} spec={0.55}
+							style={{ transform: `translate(${OAT_ART.x}px, ${OAT_ART.y}px) scale(${s})` }} />
+					</div>
+					{/* bloom: blurred, saturated copy of the paint itself screened back on — the colours light up */}
+					<Img src={staticFile('vox4/N10.jpg')} style={{ ...box, objectFit: 'cover', filter: 'blur(14px) saturate(1.8) brightness(1.25)', mixBlendMode: 'screen', opacity: m.bloom * breathe }} />
+					{/* light pool across the canvas */}
+					<div style={{ ...box, background: m.pool, mixBlendMode: 'screen', opacity: breathe }} />
+				</div>
 			</div>
 		</div>
 	);

@@ -8,7 +8,7 @@ import { HandArrow } from '../vox/VoxKit';
 import { SANS, SERIF } from '../vox2/fonts';
 import { sweep } from './Relief';
 import {
-	Bookmark, C, Scrim, Tag, Cam, Dark, Dial, FPS, PAINT, Phone, Pill, Plate, Profile, Room, SUBPX, SlamWord, easeOut, lerp, onTwos, shadowRatio,
+	Bookmark, C, MOODS, Mood, Scrim, Tag, Cam, Dark, Dial, FPS, PAINT, Phone, Pill, Plate, Profile, Room, SUBPX, SlamWord, easeOut, lerp, onTwos, shadowRatio,
 } from './kit';
 
 export const V4_W = 1080;
@@ -218,18 +218,24 @@ const SHOTS: Shot[] = [
 	{ from: P('u13', 1), render: (f, a) => (<><Room mood="evening" zoom={push(f, a, a + 30, 1.55, 1.62)} /><SlamWord lines={['EVENING']} at={a} frame={f} size={140} color={C.creamText} y={430} /></>) },
 	{ from: P('u13', 2), render: (f, a) => (<><Room mood="lamp" zoom={push(f, a, a + 30, 1.1, 1.14)} /><SlamWord lines={['LAMP']} at={a} frame={f} size={160} color={PAINT.coral} y={430} /></>) },
 	{ from: LS('u14'), render: (f, a, b) => { // S17 triptych: the same painting under all three lights
-		const moods = [
-			{ torch: { x: -1400, y: -700, z: 1300 }, ambient: 0.28, warm: '#f4f7ff' },
-			{ torch: { x: -2400, y: 300, z: 520 }, ambient: 0.16, warm: '#ffc98a' },
-			{ torch: { x: 1900, y: 1250, z: 700 }, ambient: 0.1, warm: '#ffb066' },
-		];
+		const names: Mood[] = ['morning', 'evening', 'lamp'];
 		return (
 			<>
 				<CanvasBG variant="ink" />
-				{moods.map((m, i) => (
-					<Plate key={i} id={`s17${i}`} {...N10} relief={12} spec={0.3} torch={m.torch} ambient={m.ambient} warm={m.warm}
-						cam={{ cx: 768, cy: 512, s: 0.72 }} frameBox={{ x: 40 + i * 340, y: 620, w: 320, h: 640 }} />
-				))}
+				{names.map((nm, i) => {
+					const m = MOODS[nm];
+					const box = { x: 40 + i * 340, y: 620, w: 320, h: 640 };
+					const br = 0.92 + 0.08 * Math.sin(f / 9 + i);
+					return (
+						<React.Fragment key={i}>
+							<div style={{ position: 'absolute', inset: 0, filter: m.art }}>
+								<Plate id={`s17${i}`} {...N10} relief={12} spec={0.55} torch={{ ...m.torch, x: m.torch.x + Math.sin(f / 22) * 160 }} ambient={m.ambient} warm={m.warm} gain={m.gain}
+									cam={{ cx: 768, cy: 512, s: 0.72 }} frameBox={box} />
+							</div>
+							<div style={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, background: m.pool, mixBlendMode: 'screen', opacity: br }} />
+						</React.Fragment>
+					);
+				})}
 				<SlamWord lines={['SAME', 'PAINTING.']} at={a} frame={f} size={140} color={C.creamText} y={390} />
 				{f >= P('u14', 1) && <div style={{ position: 'absolute', left: 0, top: 230, width: 1080, height: 330, background: C.ink }} />}
 				<SlamWord lines={['NEW MOOD.']} at={P('u14', 1)} frame={f} size={140} color={PAINT.coral} y={390} />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
+import { ArtPaint, AP_FPS, AP_FRAMES, AP_H, AP_W } from './artpaint/ArtPaint';
 import { MountainPaint, MT_FPS, MT_FRAMES, MT_H, MT_W } from './mountain/MountainPaint';
 import { FPS, WIDTH, HEIGHT } from './theme';
 import { GalleryFilm, SHOTS, TOTAL_FRAMES } from './GalleryFilm';
@@ -259,5 +260,6 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ withAudio: true }}
     />
       <Composition id="MountainPaint" component={MountainPaint} durationInFrames={MT_FRAMES} fps={MT_FPS} width={MT_W} height={MT_H} />
+      <Composition id="ArtPaint" component={ArtPaint} durationInFrames={AP_FRAMES} fps={AP_FPS} width={AP_W} height={AP_H} />
     </>
 );

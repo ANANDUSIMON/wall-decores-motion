@@ -1,0 +1,146 @@
+[
+ {
+  "name": "u01",
+  "target_s": 2.1,
+  "natural_raw_s": 3.808,
+  "speed": 0.7206,
+  "raw_s": 2.251,
+  "final_s": 2.071
+ },
+ {
+  "name": "u02",
+  "target_s": 1.4,
+  "natural_raw_s": 2.816,
+  "speed": 0.7077,
+  "raw_s": 1.547,
+  "final_s": 1.427
+ },
+ {
+  "name": "u03",
+  "target_s": 3.6,
+  "natural_raw_s": 5.995,
+  "speed": 0.7457,
+  "raw_s": 3.744,
+  "final_s": 3.214
+ },
+ {
+  "name": "u04",
+  "target_s": 1.8,
+  "natural_raw_s": 3.307,
+  "speed": 0.7089,
+  "raw_s": 1.952,
+  "final_s": 1.802
+ },
+ {
+  "name": "u05",
+  "target_s": 2.5,
+  "natural_raw_s": 4.512,
+  "speed": 0.737,
+  "raw_s": 2.645,
+  "final_s": 2.535
+ },
+ {
+  "name": "u06",
+  "target_s": 1.8,
+  "natural_raw_s": 3.52,
+  "speed": 0.7258,
+  "raw_s": 1.952,
+  "final_s": 1.772
+ },
+ {
+  "name": "u07",
+  "target_s": 2.5,
+  "natural_raw_s": 4.021,
+  "speed": 0.7012,
+  "raw_s": 2.645,
+  "final_s": 2.415
+ },
+ {
+  "name": "u08",
+  "target_s": 3.5,
+  "natural_raw_s": 5.216,
+  "speed": 0.7026,
+  "raw_s": 3.648,
+  "final_s": 3.398
+ },
+ {
+  "name": "u09",
+  "target_s": 2.1,
+  "natural_raw_s": 3.947,
+  "speed": 0.7315,
+  "raw_s": 2.251,
+  "final_s": 1.871
+ },
+ {
+  "name": "u10",
+  "target_s": 2.1,
+  "natural_raw_s": 3.947,
+  "speed": 0.7315,
+  "raw_s": 2.251,
+  "final_s": 1.911
+ },
+ {
+  "name": "u11",
+  "target_s": 2.8,
+  "natural_raw_s": 4.789,
+  "speed": 0.7304,
+  "raw_s": 2.955,
+  "final_s": 2.655
+ },
+ {
+  "name": "u12",
+  "target_s": 1.9,
+  "natural_raw_s": 3.52,
+  "speed": 0.7163,
+  "raw_s": 2.059,
+  "final_s": 1.529
+ },
+ {
+  "name": "u13",
+  "target_s": 2.7,
+  "natural_raw_s": 4.437,
+  "speed": 0.7139,
+  "raw_s": 2.848,
+  "final_s": 2.848
+ },
+ {
+  "name": "u14",
+  "target_s": 3.0,
+  "natural_raw_s": 5.291,
+  "speed": 0.7486,
+  "raw_s": 3.147,
+  "final_s": 3.147
+ },
+ {
+  "name": "u15",
+  "target_s": 2.1,
+  "natural_raw_s": 3.659,
+  "speed": 0.7087,
+  "raw_s": 2.261,
+  "final_s": 2.021
+ },
+ {
+  "name": "u16",
+  "target_s": 2.8,
+  "natural_raw_s": 5.141,
+  "speed": 0.7553,
+  "raw_s": 2.955,
+  "final_s": 2.755
+ },
+ {
+  "name": "u17",
+  "target_s": 3.1,
+  "natural_raw_s": 5.216,
+  "speed": 0.7347,
+  "raw_s": 3.253,
+  "final_s": 3.013
+ },
+ {
+  "name": "u18",
+  "target_s": 4.2,
+  "natural_raw_s": 6.56,
+  "speed": 0.7346,
+  "raw_s": 4.352,
+  "final_s": 4.102
+ }
+]

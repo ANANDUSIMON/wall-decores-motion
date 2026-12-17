@@ -49,7 +49,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           git clone --depth 1 https://github.com/ysharma3501/LuxTTS.git /tmp/LuxTTS
           python3 -m pip install --upgrade pip
-          pip install -r /tmp/LuxTTS/requirements.txt soundfile
+          pip install -r /tmp/LuxTTS/requirements.txt soundfile "torch==2.15.0"
           echo "PYTHONPATH=/tmp/LuxTTS" >> "$GITHUB_ENV"
       - name: Prepare reference prompt
         run: |
@@ -84,4 +84,4 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f "public/audio/voices/$VOICE/$TAG" "voices/$VOICE" 2>/dev/null || true
           git commit -m "LuxTTS voice $VOICE / $TAG" || exit 0
-          git pull --rebase origin main && git push origin HEAD:main
+          git pull --rebase origin vox06-preview-voice && git push origin HEAD:vox06-preview-voice

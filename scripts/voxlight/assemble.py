@@ -1,11 +1,11 @@
 # Build the VOX-07 voice track + timeline from the LuxTTS line files.
 # Beats inside a line = its longest (n-1) internal pauses (ffmpeg silencedetect -38 dB, 0.12 s).
 import json, os, re, subprocess, sys
-SRC = sys.argv[1]  # public/audio/voices/reel/light1/V
-OUT_WAV = 'public/audio/vox-light/voice.wav'
-OUT_TS = 'src/voxlight/timeline.ts'
-NBEATS = {'v01': 3, 'v02': 2, 'v03': 2, 'v04': 2, 'v05': 2, 'v06': 2, 'v07': 3, 'v08': 2, 'v09': 3, 'v10': 2, 'v11': 3, 'v12': 1}
-GAP = {'v02': 0.18, 'v03': 0.3, 'v07': 0.3, 'v09': 0.3, 'v11': 0.35, 'v12': 0.25}
+SRC = sys.argv[1]  # public/audio/voices/reel/<tag>/V
+OUT_WAV = sys.argv[2] if len(sys.argv) > 2 else 'public/audio/vox-light/voice.wav'
+OUT_TS = sys.argv[3] if len(sys.argv) > 3 else 'src/voxlight/timeline.ts'
+NBEATS = json.loads(sys.argv[4]) if len(sys.argv) > 4 else {'v01': 3, 'v02': 2, 'v03': 2, 'v04': 2, 'v05': 2, 'v06': 2, 'v07': 3, 'v08': 2, 'v09': 3, 'v10': 2, 'v11': 3, 'v12': 1}
+GAP = json.loads(sys.argv[5]) if len(sys.argv) > 5 else {'v02': 0.18, 'v03': 0.3, 'v07': 0.3, 'v09': 0.3, 'v11': 0.35, 'v12': 0.25}
 START, TAIL = 0.25, 3.2
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
 def lead_trail(f):

@@ -1,62 +1,62 @@
 {
  "v01": {
   "text": "Same painting. Same wall. Totally different!",
-  "dur": 3.0
+  "dur": 2.45
  },
  "v02": {
   "text": "The only thing we changed? The light.",
-  "dur": 2.6
+  "dur": 2.86
  },
  "v03": {
   "text": "Here are three lighting rules designers use.",
-  "dur": 2.8
+  "dur": 2.86
  },
  "v04": {
   "text": "Rule one. Aim the light at thirty degrees from vertical.",
-  "dur": 3.6
+  "dur": 4.08
  },
  "v05": {
-  "text": "Too far from the wall, and the light bounces straight into your eyes. That's glare.",
-  "dur": 4.6
+  "text": "Too far from the wall, and light bounces into your eyes. That's glare.",
+  "dur": 5.31
  },
  "v06": {
   "text": "Too close, and the frame throws a long shadow over the art.",
-  "dur": 3.4
+  "dur": 4.9
  },
  "v07": {
-  "text": "At thirty degrees, the light rakes across the paint, and every ridge comes alive.",
-  "dur": 4.4
+  "text": "At thirty degrees, light rakes across the paint, and every ridge comes alive.",
+  "dur": 5.31
  },
  "v08": {
-  "text": "Quick maths. On a nine foot ceiling, put the spotlight about thirty inches from the wall.",
-  "dur": 5.0
+  "text": "Quick maths. Nine foot ceiling? Put the spotlight about thirty inches from the wall.",
+  "dur": 5.71
  },
  "v09": {
   "text": "Rule two. Choose warm white, twenty seven hundred to three thousand kelvin.",
-  "dur": 4.4
+  "dur": 4.9
  },
  "v10": {
   "text": "Above four thousand kelvin, the light turns cold, and warm colours look tired.",
-  "dur": 4.2
+  "dur": 5.31
  },
  "v11": {
   "text": "Rule three. Check the CRI. It tells you how truly a bulb shows colour.",
-  "dur": 4.2
+  "dur": 5.71
  },
  "v12": {
-  "text": "Cheap bulbs sit around eighty, and rich reds go muddy. Pick ninety or higher.",
-  "dur": 4.6
+  "text": "Cheap bulbs sit near eighty. Rich reds go muddy. Pick ninety or more.",
+  "dur": 5.31
  },
  "v13": {
-  "text": "Bonus tip. Use LED. Almost no heat and no UV, so the paint stays safe.",
-  "dur": 4.4
+  "text": "Bonus tip. LED gives almost no heat and no UV, so the paint stays safe.",
+  "dur": 6.12
  },
  "v14": {
   "text": "Thirty degrees. Warm white. CRI ninety plus.",
-  "dur": 3.2
+  "dur": 2.86
  },
  "v15": {
   "text": "Save this for your next project!",
-  "dur": 2.2
+  "dur": 2.45
  }
 }

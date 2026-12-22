@@ -50,6 +50,8 @@ jobs:
           git clone --depth 1 https://github.com/ysharma3501/LuxTTS.git /tmp/LuxTTS
           python3 -m pip install --upgrade pip
           pip install -r /tmp/LuxTTS/requirements.txt soundfile
+          # torch 2.16 dropped torch.jit.script, which linacodec still uses; pin the last version that worked (2.15.0, Dec 2026)
+          pip install "torch==2.15.0"
           echo "PYTHONPATH=/tmp/LuxTTS" >> "$GITHUB_ENV"
       - name: Prepare reference prompt
         run: |

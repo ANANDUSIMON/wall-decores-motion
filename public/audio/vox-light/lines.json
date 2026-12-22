@@ -1,38 +1,50 @@
 {
  "v01": {
-  "text": "Same painting. Same wall. Totally different!"
+  "text": "Same painting. Same wall. Totally different!",
+  "dur": 2.5
  },
  "v02": {
-  "text": "The secret? It is all in the light."
+  "text": "The secret? It is all in the light.",
+  "dur": 2.2
  },
  "v03": {
-  "text": "Rule one. Aim the light at thirty degrees."
+  "text": "Rule one. Aim the light at thirty degrees.",
+  "dur": 2.6
  },
  "v04": {
-  "text": "Too far from the wall? Glare."
+  "text": "Too far from the wall? Glare.",
+  "dur": 1.9
  },
  "v05": {
-  "text": "Too close? The frame throws a shadow."
+  "text": "Too close? The frame throws a shadow.",
+  "dur": 2.3
  },
  "v06": {
-  "text": "Thirty degrees? Every ridge lights up!"
+  "text": "Thirty degrees? Every ridge lights up!",
+  "dur": 2.1
  },
  "v07": {
-  "text": "Rule two. Warm white, twenty seven hundred to three thousand kelvin."
+  "text": "Rule two. Warm white, twenty seven hundred to three thousand kelvin.",
+  "dur": 3.9
  },
  "v08": {
-  "text": "Cold blue light makes colours look tired."
+  "text": "Cold blue light makes colours look tired.",
+  "dur": 2.3
  },
  "v09": {
-  "text": "Rule three. A colour rendering index of ninety or more."
+  "text": "Rule three. A colour rendering index of ninety or more.",
+  "dur": 3.2
  },
  "v10": {
-  "text": "Cheap bulbs turn rich reds muddy."
+  "text": "Cheap bulbs turn rich reds muddy.",
+  "dur": 2.0
  },
  "v11": {
-  "text": "Thirty degrees. Warm white. Ninety plus."
+  "text": "Thirty degrees. Warm white. Ninety plus.",
+  "dur": 2.6
  },
  "v12": {
-  "text": "Save this for your next project!"
+  "text": "Save this for your next project!",
+  "dur": 1.9
  }
 }

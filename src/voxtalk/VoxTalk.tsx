@@ -273,7 +273,7 @@ export const VoxTalk: React.FC = () => {
 		else if (n === 1) { cam = { p: [mix(46, 30, r), 50, 140], l: [0, 54, 0], fov: 52 }; world = <Hall t={f} art={<Art {...BI} x={0} y={61} w={36} h={54} {...happy([-0.2, 0])} />} />; }
 		else if (n === 2) { cam = { p: [mix(-36, -20, r), 46, 166], l: [0, 52, 0], fov: 52 }; world = <Dining t={f} front={false} lit={0.7} spotA={{ x: 0, y: 57, on: 1 }} art={<Art {...BO} x={0} y={57} {...happy([0.2, 0])} />} />; }
 		else { cam = { p: [mix(-120, -60, r), 170, mix(860, 790, r)], l: [0, 120, 50], fov: 46 }; world = <House f={f} happy />; bg = <AbsoluteFill style={{ background: '#f3d9a4' }} />; }
-		over = n < 3 ? <>{[['RIGHT HEIGHT', C.gold], ['RIGHT SIZE', C.emerald], ['RIGHT LIGHT', C.rose]].map(([t, c], i) => i === n && <React.Fragment key={i}><Svg><Stroke x1={100} y1={1492} x2={980} y2={1462} w={190} c={c} p={seg(f, s[i] + 1, s[i] + 8, LIN)} seed={'rr' + i} /></Svg><Pop text={t} y={1478} at={s[i] + 3} f={f} size={118} c={C.ink} rot={-1.5} /></React.Fragment>)}</>
+		over = n < 3 ? <>{[['RIGHT HEIGHT', C.gold], ['RIGHT SIZE', C.emerald], ['RIGHT LIGHT', C.rose]].map(([t, c], i) => i === n && <React.Fragment key={i}><Svg><Stroke x1={100} y1={1492} x2={980} y2={1462} w={190} c={c} p={seg(f, s[i] + 1, s[i] + 8, LIN)} seed={'rr' + i} /></Svg><Pop text={t} y={1478} at={s[i] + 3} f={f} size={100} c={C.ink} rot={-1.5} /></React.Fragment>)}</>
 			: <><Svg><Stroke x1={30} y1={290} x2={1050} y2={250} w={210} c={C.orange} p={seg(f, s[3] + 1, s[3] + 8, LIN)} seed="hp" /></Svg><Pop text="HAPPY PAINTINGS" y={270} at={s[3] + 3} f={f} size={94} rot={-2} /></>;
 	} else if (id === 'e3') {
 		const dn = seg(f, W('e3', 2) + 2, W('e3', 5), IO), h = hand(0.4), ey = pop(f, W('e3', 3) + 3, 9, 140);

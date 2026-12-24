@@ -39,7 +39,7 @@ jobs:
           A=public/audio/vox-talk/voice_sfx.wav; M="${{ inputs.music_id }}"
           if [ -n "$M" ] && curl -fsSL "https://assets.mixkit.co/music/$M/$M.mp3" -o m.mp3; then
             echo "MUSIC OK $M"; ffprobe -v error -show_entries format=duration:format_tags -of default=nw=1 m.mp3
-            ffmpeg -v error -y -i $A -i m.mp3 -filter_complex "[1:a]atrim=0:50,aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-24:TP=-3,aresample=48000,afade=t=in:d=0.3,afade=t=out:st=48.6:d=1.4[m];[0:a]asplit[a][k];[m][k]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=260[d];[a][d]amix=inputs=2:normalize=0[o]" -map "[o]" mix.wav
+            ffmpeg -v error -y -i $A -i m.mp3 -filter_complex "[1:a]atrim=0:50,aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-30:TP=-6,aresample=48000,afade=t=in:d=0.3,afade=t=out:st=48.6:d=1.4[m];[0:a]asplit[a][k];[m][k]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=260[d];[a][d]amix=inputs=2:normalize=0[o]" -map "[o]" mix.wav
           else echo "::warning::NO MUSIC"; cp $A mix.wav; fi
           J=$(ffmpeg -hide_banner -i mix.wav -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/{/,/}/p')
           g() { echo "$J" | grep "\"$1\"" | sed 's/.*: "\(.*\)".*/\1/'; }

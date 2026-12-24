@@ -19,7 +19,10 @@ jobs:
           a=$(( ${{ matrix.i }} * 250 )); b=$(( a + 249 )); mkdir -p out
           npx remotion render src/index.ts VoxTalk out/s${{ matrix.i }}.mp4 --frames=$a-$b --gl=swangle --codec h264 --crf 18 --pixel-format yuv420p --muted --concurrency=2 --timeout=120000
       - uses: actions/upload-artifact@v4
-        with: { name: s${{ matrix.i }}, path: out/, retention-days: 3 }
+        with:
+          name: s${{ matrix.i }}
+          path: out/
+          retention-days: 3
   merge:
     needs: shard
     runs-on: ubuntu-latest

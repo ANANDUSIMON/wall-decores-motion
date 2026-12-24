@@ -1,0 +1,50 @@
+name: Render Vox Talk (VOX-09, If paintings could talk, 3D)
+on:
+  workflow_dispatch:
+    inputs:
+      music_id: { description: 'Mixkit track number (downloaded at runtime, never committed; empty = none)', default: '702' }
+permissions: { contents: write }
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: true, matrix: { i: [0, 1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - run: |
+          a=$(( ${{ matrix.i }} * 250 )); b=$(( a + 249 )); mkdir -p out
+          npx remotion render src/index.ts VoxTalk out/s${{ matrix.i }}.mp4 --frames=$a-$b --gl=swangle --codec h264 --crf 18 --pixel-format yuv420p --muted --concurrency=2 --timeout=120000
+      - uses: actions/upload-artifact@v4
+        with: { name: s${{ matrix.i }}, path: out/, retention-days: 3 }
+  merge:
+    needs: shard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with: { path: parts, merge-multiple: true }
+      - name: Concat, mix, loudness
+        run: |
+          set -e
+          for i in 0 1 2 3 4 5; do echo "file 'parts/s$i.mp4'"; done > l.txt
+          ffmpeg -v error -y -f concat -safe 0 -i l.txt -c copy v.mp4
+          A=public/audio/vox-talk/voice_sfx.wav; M="${{ inputs.music_id }}"
+          if [ -n "$M" ] && curl -fsSL "https://assets.mixkit.co/music/$M/$M.mp3" -o m.mp3; then
+            echo "MUSIC OK $M"; ffprobe -v error -show_entries format=duration:format_tags -of default=nw=1 m.mp3
+            ffmpeg -v error -y -i $A -i m.mp3 -filter_complex "[1:a]atrim=0:50,aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-24:TP=-3,aresample=48000,afade=t=in:d=0.3,afade=t=out:st=48.6:d=1.4[m];[0:a]asplit[a][k];[m][k]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=260[d];[a][d]amix=inputs=2:normalize=0[o]" -map "[o]" mix.wav
+          else echo "::warning::NO MUSIC"; cp $A mix.wav; fi
+          J=$(ffmpeg -hide_banner -i mix.wav -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/{/,/}/p')
+          g() { echo "$J" | grep "\"$1\"" | sed 's/.*: "\(.*\)".*/\1/'; }
+          mkdir -p renders
+          ffmpeg -v error -y -i v.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true" -c:a aac -b:a 192k -ar 48000 -t 50 -movflags +faststart renders/vox-talk.mp4
+          ffmpeg -nostats -hide_banner -i renders/vox-talk.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -12
+      - name: Commit
+        run: |
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add renders/vox-talk.mp4; git commit -qm "Render: vox-talk.mp4 (VOX-09)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

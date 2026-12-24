@@ -43,7 +43,7 @@ const Eye: React.FC<{ x: number; y: number; z: number; r: number; look: [number,
 	const a = Math.min(1, Math.hypot(look[0], look[1])), k = r * 0.5;
 	return (
 		<group position={[x, y, z]}>
-			<mesh castShadow><sphereGeometry args={[r, 28, 20]} /><meshStandardMaterial color="#fffdf6" roughness={0.25} /></mesh>
+			<mesh><sphereGeometry args={[r, 28, 20]} /><meshStandardMaterial color="#fffdf6" roughness={0.25} /></mesh>
 			<mesh position={[look[0] * k, look[1] * k, r * (0.86 - 0.22 * a)]}><sphereGeometry args={[r * 0.42, 20, 16]} /><meshStandardMaterial color="#17120d" roughness={0.15} /></mesh>
 			<mesh position={[look[0] * k + r * 0.14, look[1] * k + r * 0.16, r * (1.2 - 0.2 * a)]}><sphereGeometry args={[r * 0.11, 10, 8]} /><meshBasicMaterial color="#fff" /></mesh>
 			{lid > 0 && <mesh rotation={[-0.25 + lid * 0.9, 0, 0]}><sphereGeometry args={[r * 1.07, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#6b4a35" roughness={0.7} side={THREE.DoubleSide} /></mesh>}
@@ -55,7 +55,7 @@ export const Eyes: React.FC<{ y: number; z: number; r: number; gap: number; look
 		<Eye x={-gap} y={0} z={0} r={r} look={look} lid={lid} />
 		<Eye x={gap} y={0} z={0} r={r} look={look} lid={lid} />
 		{brow !== undefined && [-1, 1].map((s) => (
-			<mesh key={s} position={[s * gap, r * 1.5 + Math.abs(brow) * r * 0.25, r * 0.6]} rotation={[0, 0, s * brow]}><boxGeometry args={[r * 1.7, r * 0.34, r * 0.4]} /><meshStandardMaterial color="#17120d" /></mesh>
+			<mesh key={s} position={[s * gap, r * 1.5 + Math.abs(brow) * r * 0.25, r * 0.6]} rotation={[0, 0, -s * brow]}><boxGeometry args={[r * 1.7, r * 0.34, r * 0.4]} /><meshStandardMaterial color="#17120d" /></mesh>
 		))}
 		{shades && (
 			<group position={[0, 0, r * 0.95]}>
@@ -132,11 +132,11 @@ export const Sofa: React.FC<{ x?: number; z?: number; w?: number; c?: string; pi
 			{[-1, 1].map((s) => [-1, 1].map((q) => <B key={`${s}${q}`} s={[2, 5, 2]} p={[s * (w / 2 - 5), 2.5, q * 13]} c="#4a2f1e" />))}
 			<B s={[14, 14, 5]} p={[-w / 2 + 16, 25, -4]} c={pillow} r={2.2} rot={[-0.25, 0.1, 0.12]} />
 			{n > 1 && <B s={[14, 14, 5]} p={[w / 2 - 16, 25, -4]} c="#1d6e60" r={2.2} rot={[-0.25, -0.1, -0.1]} />}
-			{eyes && eyes.amt > 0 && <group position={[0, u(34) - (1 - eyes.amt) * 1.2, u(-12)]}><Eyes y={0} z={0} r={0.5} gap={0.62} look={eyes.look} brow={eyes.brow} /></group>}
+			{eyes && eyes.amt > 0 && <group position={[0, u(33) - (1 - eyes.amt) * 1.2, u(-8)]}><Eyes y={0} z={0} r={0.5} gap={0.62} look={eyes.look} brow={eyes.brow} /></group>}
 		</group>
 	);
 };
-export const Plant: React.FC<{ x: number; z: number; h?: number; sway?: number }> = ({ x, z, h = 52, sway = 0 }) => (
+export const Plant: React.FC<{ x: number; z: number; h?: number; sway?: number }> = ({ x, z, h = 52, sway = 0 }) => { const bp = useContext(Mode) === 'blueprint'; return (
 	<group position={[u(x), 0, u(z)]}>
 		<Cyl rt={8} rb={6} h={14} p={[0, 7, 0]} c="#c98a62" />
 		{Array.from({ length: 11 }).map((_, i) => {
@@ -144,13 +144,13 @@ export const Plant: React.FC<{ x: number; z: number; h?: number; sway?: number }
 			return (
 				<group key={i} position={[0, u(13), 0]} rotation={[0, a, 0]}>
 					<group rotation={[0, 0, -t + sway * 0.03]}>
-						<mesh position={[0, u(L) * 0.55, 0]} scale={[0.42, 1, 0.07]} castShadow><sphereGeometry args={[u(L) * 0.42, 14, 10]} /><meshStandardMaterial color={['#2f6b4a', '#3f8258', '#265a41'][i % 3]} roughness={0.6} /></mesh>
+						<mesh position={[0, u(L) * 0.55, 0]} scale={[0.42, 1, 0.07]} castShadow><sphereGeometry args={[u(L) * 0.42, 14, 10]} />{bp ? <meshBasicMaterial color="#9fc0f0" wireframe /> : <meshStandardMaterial color={['#2f6b4a', '#3f8258', '#265a41'][i % 3]} roughness={0.6} />}</mesh>
 					</group>
 				</group>
 			);
 		})}
 	</group>
-);
+); };
 export const Lamp: React.FC<{ x: number; z: number; on?: number }> = ({ x, z, on = 1 }) => (
 	<group>
 		<Cyl rt={6} rb={7} h={1.4} p={[x, 0.7, z]} c="#c8a870" metal={0.7} rough={0.3} />
@@ -230,14 +230,15 @@ export { Spot };
 
 const Lights: React.FC<{ amb: number; key_: number; c?: string; cheap?: boolean }> = ({ amb, key_, c = '#fff0da', cheap }) => (
 	<>
-		<hemisphereLight args={['#fff6e6', '#a8876a', amb]} />
+		<hemisphereLight args={['#fff6e6', '#ead3b4', amb]} />
 		<Spot from={[50, 104, 150]} to={[-8, 40, 0]} k={key_} angle={0.75} c={c} size={cheap ? 512 : 1024} />
 	</>
 );
 
 export const Living: React.FC<RoomProps> = ({ t, art, hide, mode = 'real', lit = 1, sofaEyes, cheap }) => (
 	<Mode.Provider value={mode}>
-		<Shell wall="#b57a5e" hide={hide} />
+		<Shell wall="#c08a6e" hide={hide} />
+		{mode === 'blueprint' && <><hemisphereLight args={['#fff', '#cfdcf5', 2.2]} /><directionalLight position={[4, 12, 14]} intensity={1.4} /></>}
 		{mode === 'real' && !cheap && <Lights amb={1.35 * lit} key_={2.3 * lit} />}
 		<Sofa eyes={sofaEyes} />
 		<Rug w={100} d={56} z={62} />
@@ -264,7 +265,7 @@ export const Hall: React.FC<RoomProps> = ({ art, hide, mode = 'real', lit = 1, c
 export const Dining: React.FC<RoomProps> = ({ art, hide, mode = 'real', lit = 0, cheap, front = true, spotA }) => (
 	<Mode.Provider value={mode}>
 		<Shell wall="#3f6660" hide={hide} />
-		{mode === 'real' && !cheap && <hemisphereLight args={['#8fb0d8', '#22303c', 0.16 + 0.75 * lit]} />}
+		{mode === 'real' && !cheap && <hemisphereLight args={['#a9c0dc', '#4a4a48', 0.16 + 1.5 * lit]} />}
 		{mode === 'real' && !cheap && lit > 0 && <Spot from={[50, 104, 150]} to={[-8, 40, 0]} k={1.0 * lit} angle={0.75} />}
 		<B s={[78, 28, 17]} p={[0, 17, 10]} c="#7a4e34" r={0.8} rough={0.5} />
 		{[-1, 0, 1].map((k) => <B key={k} s={[24, 22, 0.6]} p={[k * 25.6, 17, 18.8]} c="#8a5b3e" />)}
@@ -282,7 +283,7 @@ export const Dining: React.FC<RoomProps> = ({ art, hide, mode = 'real', lit = 0,
 export const SunRoom: React.FC<RoomProps & { sun?: number }> = ({ art, hide, mode = 'real', lit = 1, cheap, sun = 1, t }) => (
 	<Mode.Provider value={mode}>
 		<Shell wall="#dfc48e" hide={hide} windowSun={sun} accent="#d3b67e" />
-		{mode === 'real' && !cheap && <hemisphereLight args={['#fff3d6', '#a8876a', 1.25 * lit]} />}
+		{mode === 'real' && !cheap && <hemisphereLight args={['#fff3d6', '#ead3b4', 1.25 * lit]} />}
 		{mode === 'real' && !cheap && sun > 0 && <Spot from={[-190, 128, 118]} to={[-14, 50, 0]} k={7.5 * sun} angle={0.42} c="#ffd98a" pen={0.1} size={2048} />}
 		<Sofa x={30} z={34} w={34} c="#8a9a78" pillow="#e8dfd0" ry={-0.5} />
 		<Table x={-26} z={12} w={20} d={14} h={24} c="#7a4e34" /><Vase x={-26} y={24} z={12} s={0.8} c="#d4537e" />

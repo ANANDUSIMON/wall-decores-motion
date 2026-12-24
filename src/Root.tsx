@@ -2,6 +2,7 @@ import React from 'react';
 import { Composition } from 'remotion';
 import { FindArt, FA_FPS, FA_FRAMES, FA_H, FA_W } from './findart/FindArt';
 import { RadialPaint, RP_FPS, RP_FRAMES, RP_H, RP_W } from './radial/RadialPaint';
+import { VoxTalk, VT_FPS, VT_FRAMES, VT_H, VT_W } from './voxtalk/VoxTalk';
 import { VoxResort, VR_FPS, VR_FRAMES, VR_H, VR_W } from './voxresort/VoxResort';
 import { VoxLight2, VL2_FPS, VL2_FRAMES, VL2_H, VL2_W } from './voxlight/VoxLight2';
 import { VoxLight, VL_FPS, VL_FRAMES, VL_H, VL_W } from './voxlight/VoxLight';
@@ -277,5 +278,6 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="VoxLight2" component={VoxLight2} durationInFrames={VL2_FRAMES} fps={VL2_FPS} width={VL2_W} height={VL2_H} defaultProps={{ music: false }} />
       <Composition id="FindArt" component={FindArt} durationInFrames={FA_FRAMES} fps={FA_FPS} width={FA_W} height={FA_H} />
       <Composition id="VoxResort" component={VoxResort} durationInFrames={VR_FRAMES} fps={VR_FPS} width={VR_W} height={VR_H} defaultProps={{ music: false }} />
+      <Composition id="VoxTalk" component={VoxTalk} durationInFrames={VT_FRAMES} fps={VT_FPS} width={VT_W} height={VT_H} />
     </>
 );

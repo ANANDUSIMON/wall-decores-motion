@@ -1,0 +1,130 @@
+[
+ {
+  "name": "t00",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 4.149,
+  "final_s": 2.849
+ },
+ {
+  "name": "t01",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 3.093,
+  "final_s": 2.203
+ },
+ {
+  "name": "t02",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 2.891,
+  "final_s": 1.841
+ },
+ {
+  "name": "t03",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 4.939,
+  "final_s": 3.719
+ },
+ {
+  "name": "t04",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 3.029,
+  "final_s": 2.109
+ },
+ {
+  "name": "t05",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 2.955,
+  "final_s": 2.095
+ },
+ {
+  "name": "t06",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 3.093,
+  "final_s": 1.743
+ },
+ {
+  "name": "t07",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 2.56,
+  "final_s": 1.29
+ },
+ {
+  "name": "t08",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 3.36,
+  "final_s": 1.72
+ },
+ {
+  "name": "t09",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 3.221,
+  "final_s": 2.031
+ },
+ {
+  "name": "t10",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 4.48,
+  "final_s": 3.29
+ },
+ {
+  "name": "t11",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 3.36,
+  "final_s": 1.92
+ },
+ {
+  "name": "t12",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 3.029,
+  "final_s": 1.699
+ },
+ {
+  "name": "t13",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 3.093,
+  "final_s": 2.333
+ },
+ {
+  "name": "t14",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 3.285,
+  "final_s": 1.995
+ },
+ {
+  "name": "t15",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.64,
+  "raw_s": 2.891,
+  "final_s": 1.351
+ }
+]

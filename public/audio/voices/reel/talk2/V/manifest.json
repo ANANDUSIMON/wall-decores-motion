@@ -1,0 +1,18 @@
+[
+ {
+  "name": "n3",
+  "target_s": 3.4,
+  "natural_raw_s": 5.141,
+  "speed": 0.7053,
+  "raw_s": 3.552,
+  "final_s": 3.332
+ },
+ {
+  "name": "n5",
+  "target_s": 3.2,
+  "natural_raw_s": 5.216,
+  "speed": 0.7265,
+  "raw_s": 3.349,
+  "final_s": 3.129
+ }
+]

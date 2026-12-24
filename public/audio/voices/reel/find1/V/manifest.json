@@ -1,0 +1,82 @@
+[
+ {
+  "name": "t00",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 1.952,
+  "final_s": 1.802
+ },
+ {
+  "name": "t01",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 1.365,
+  "final_s": 1.165
+ },
+ {
+  "name": "t02",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 4.277,
+  "final_s": 4.107
+ },
+ {
+  "name": "t03",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 2.379,
+  "final_s": 2.259
+ },
+ {
+  "name": "t04",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 2.325,
+  "final_s": 2.235
+ },
+ {
+  "name": "t05",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 3.115,
+  "final_s": 2.935
+ },
+ {
+  "name": "t06",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 2.485,
+  "final_s": 2.295
+ },
+ {
+  "name": "t07",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 2.112,
+  "final_s": 1.942
+ },
+ {
+  "name": "t08",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 1.365,
+  "final_s": 1.255
+ },
+ {
+  "name": "t09",
+  "target_s": null,
+  "natural_raw_s": 0.0,
+  "speed": 0.8,
+  "raw_s": 2.955,
+  "final_s": 2.825
+ }
+]

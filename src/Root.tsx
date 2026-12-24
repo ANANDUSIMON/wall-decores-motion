@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { RadialPaint, RP_FPS, RP_FRAMES, RP_H, RP_W } from './radial/RadialPaint';
+import { VoxResort, VR_FPS, VR_FRAMES, VR_H, VR_W } from './voxresort/VoxResort';
 import { VoxLight2, VL2_FPS, VL2_FRAMES, VL2_H, VL2_W } from './voxlight/VoxLight2';
 import { VoxLight, VL_FPS, VL_FRAMES, VL_H, VL_W } from './voxlight/VoxLight';
 import { PigmentPaint, PP_FPS, PP_FRAMES, PP_H, PP_W } from './pigment/PigmentPaint';
@@ -273,5 +274,6 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="PigmentPaint" component={PigmentPaint} durationInFrames={PP_FRAMES} fps={PP_FPS} width={PP_W} height={PP_H} />
       <Composition id="VoxLight" component={VoxLight} durationInFrames={VL_FRAMES} fps={VL_FPS} width={VL_W} height={VL_H} defaultProps={{ music: false }} />
       <Composition id="VoxLight2" component={VoxLight2} durationInFrames={VL2_FRAMES} fps={VL2_FPS} width={VL2_W} height={VL2_H} defaultProps={{ music: false }} />
+      <Composition id="VoxResort" component={VoxResort} durationInFrames={VR_FRAMES} fps={VR_FPS} width={VR_W} height={VR_H} defaultProps={{ music: false }} />
     </>
 );

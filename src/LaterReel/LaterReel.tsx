@@ -60,6 +60,7 @@ const Print: React.FC = () => (
 
 const Dim: React.FC<{ x0: number; x1: number; y: number; p: number; label: string }> = ({ x0, x1, y, p, label }) => {
   const m = (x0 + x1) / 2, h = ((x1 - x0) / 2) * p;
+  if (p <= 0) return null;
   return (
     <>
       <svg width={1080} height={1920} style={{ position: "absolute" }}>

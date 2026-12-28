@@ -1,13 +1,87 @@
 {
-  "total": 35.5,
-  "s": { "hook": 0, "nisha": 3.6, "arjun": 8.2, "print": 11.8, "compare": 14.6, "studio": 21.0, "home": 26.4, "cta": 31.0 },
-  "lines": [
-    { "who": "meera", "name": "Meera", "at": 0.3, "from": 0.0, "dur": 2.1, "text": "What can we do with this wall?", "file": "meet/meera.mp3" },
-    { "who": "nisha", "name": "Nisha, architect", "at": 4.6, "from": 0, "dur": 3.3, "text": "It is the first thing people see. It needs one focus.", "file": null },
-    { "who": "arjun", "name": "Arjun, interior designer", "at": 8.8, "from": 0.0, "dur": 2.55, "text": "And it should pick up the colours of this room.", "file": "meet/arjun.mp3" },
-    { "who": "meera", "name": "Meera", "at": 12.3, "from": 3.62, "dur": 1.35, "text": "What about a print?", "file": "meet/meera.mp3" },
-    { "who": "arjun", "name": "Arjun", "at": 15.4, "from": 4.38, "dur": 4.79, "text": "A print stays flat. Paint has depth.", "file": "meet/arjun.mp3" },
-    { "who": "artist", "name": "Wall Decores", "at": 21.7, "from": 0, "dur": 2.8, "text": "We paint it by hand, for your wall.", "file": null },
-    { "who": "meera", "name": "Meera", "at": 27.4, "from": 6.05, "dur": 2.62, "text": "Now it feels like my home.", "file": "meet/meera.mp3" }
-  ]
+ "total": 35.5,
+ "s": {
+  "hook": 0,
+  "nisha": 3.6,
+  "arjun": 8.2,
+  "print": 11.8,
+  "compare": 14.6,
+  "studio": 21.0,
+  "home": 26.4,
+  "cta": 31.0
+ },
+ "lines": [
+  {
+   "who": "meera",
+   "name": "Meera",
+   "at": 0.3,
+   "from": 0.0,
+   "dur": 2.1,
+   "text": "What can we do with this wall?",
+   "file": "meet/meera.mp3"
+  },
+  {
+   "who": "nisha",
+   "name": "Nisha, architect",
+   "at": 4.6,
+   "from": 0,
+   "dur": 4.1,
+   "text": "It is the first thing people see. It needs one focus.",
+   "file": "meet/nisha.mp3"
+  },
+  {
+   "who": "arjun",
+   "name": "Arjun, interior designer",
+   "at": 8.8,
+   "from": 0.0,
+   "dur": 2.55,
+   "text": "And it should pick up the colours of this room.",
+   "file": "meet/arjun.mp3"
+  },
+  {
+   "who": "meera",
+   "name": "Meera",
+   "at": 12.3,
+   "from": 3.62,
+   "dur": 1.35,
+   "text": "What about a print?",
+   "file": "meet/meera.mp3"
+  },
+  {
+   "who": "arjun",
+   "name": "Arjun",
+   "at": 15.4,
+   "from": 4.38,
+   "dur": 4.79,
+   "text": "A print stays flat. Paint has depth.",
+   "file": "meet/arjun.mp3"
+  },
+  {
+   "who": "artist",
+   "name": "Wall Decores",
+   "at": 21.7,
+   "from": 0,
+   "dur": 2.15,
+   "text": "We paint it by hand, for your wall.",
+   "file": "meet/narr.mp3"
+  },
+  {
+   "who": "meera",
+   "name": "Meera",
+   "at": 27.4,
+   "from": 6.05,
+   "dur": 2.62,
+   "text": "Now it feels like my home.",
+   "file": "meet/meera.mp3"
+  },
+  {
+   "who": "cta",
+   "name": "",
+   "at": 31.1,
+   "from": 3.72,
+   "dur": 3.12,
+   "text": "What can we do with your wall? Send us a photo.",
+   "file": "meet/narr.mp3"
+  }
+ ]
 }

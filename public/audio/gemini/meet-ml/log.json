@@ -1,17 +1,7 @@
 {
- "Aoede/meera2": {
-  "bytes": 76880,
-  "s": 3.6,
-  "attempts": 1
- },
- "Aoede/meera1": {
-  "bytes": 103280,
-  "s": 3.8,
-  "attempts": 1
- },
- "Aoede/meera3": {
-  "bytes": 106160,
-  "s": 4.2,
+ "Kore/nisha": {
+  "bytes": 216080,
+  "s": 4.1,
   "attempts": 1
  }
 }

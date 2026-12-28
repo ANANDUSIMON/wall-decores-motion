@@ -20,10 +20,10 @@ const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const sc = (z: number) => (DIST - z) / DIST;
 const at = (px: number, py: number, z: number): [number, number, number] => [(px - 540) * sc(z), (960 - py) * sc(z), z];
 
-// painting over the sofa: 60 x 34 in at 8.17 px/in
-const PW = 490, PH = 280, PX = 532, PY = 1040;
+// square canvas centred on the dining wall, above the jug
+const PW = 430, PH = 430, PX = 520, PY = 740;
 
-const FILES = ["meet/room.jpg", "meet/p1.jpg", "meet/p1_n.png"];
+const FILES = ["meet/room2.jpg", "meet/lotus.jpg", "meet/lotus_n.png"];
 const useTex = () => {
   const [tex, setTex] = useState<THREE.Texture[] | null>(null);
   const [h] = useState(() => delayRender("textures"));
@@ -155,7 +155,7 @@ const Room: React.FC<{ tex: THREE.Texture[]; t: number }> = ({ tex, t }) => {
 
   const drop = k(t, s.home + 0.1, 0.8);
   // second half of the comparison: move in close on the same patch of both
-  const macro = useMemo(() => tex.map((x) => { const c = x.clone(); c.repeat.set(0.32, 0.32); c.offset.set(0.4, 0.3); c.needsUpdate = true; return c; }), [tex]);
+  const macro = useMemo(() => tex.map((x) => { const c = x.clone(); c.repeat.set(0.34, 0.34); c.offset.set(0.24, 0.36); c.needsUpdate = true; return c; }), [tex]);
   const close = compare && t >= 17.2;
   const both = close ? macro : tex;
   return (
@@ -170,9 +170,9 @@ const Room: React.FC<{ tex: THREE.Texture[]; t: number }> = ({ tex, t }) => {
 
       {/* architect marks the focus, designer brings the room's colours into it */}
       {t >= s.nisha + 1.4 && t < s.print && <Dashes p={k(t, s.nisha + 1.4, 1.3)} />}
-      {t >= s.arjun + 1.2 && t < s.print && ["#14707A", "#2F8F5B", "#E8A08A", "#D9A441"].map((c, i) => {
+      {t >= s.arjun + 1.2 && t < s.print && ["#1E7F86", "#D9622B", "#E89A7B", "#6E8B3D"].map((c, i) => {
         const p = k(t, s.arjun + 1.2 + i * 0.28, 0.9, io);
-        return p > 0 ? <Box key={c} x={mix(440 - 90 + i * 20, PX - 165 + i * 110, p)} y={mix(1400, PY, p) - Math.sin(p * Math.PI) * 130} w={mix(36, 100, p)} h={mix(100, 100, p)} color={c} rot={mix(-0.6 + i * 0.3, 0, p)} z={-90} order={3} /> : null;
+        return p > 0 ? <Box key={c} x={mix(440 - 90 + i * 20, PX - 150 + i * 100, p)} y={mix(1400, PY, p) - Math.sin(p * Math.PI) * 130} w={mix(36, 90, p)} h={mix(100, 90, p)} color={c} rot={mix(-0.6 + i * 0.3, 0, p)} z={-90} order={3} /> : null;
       })}
 
       {/* the print she saw online */}
@@ -181,12 +181,12 @@ const Room: React.FC<{ tex: THREE.Texture[]; t: number }> = ({ tex, t }) => {
       {/* same picture, same light: flat print against thick paint */}
       {compare && (
         <>
-          <Painting tex={both} relief={false} x={mix(PX, 282, k(t, s.compare, 0.7, io))} y={880} w={492} h={281} />
-          <Painting tex={both} x={mix(1400, 798, k(t, s.compare + 0.2, 0.8))} y={880} w={492} h={281} depth={close ? 4.5 : 3.2} />
+          <Painting tex={both} relief={false} x={mix(PX, 282, k(t, s.compare, 0.7, io))} y={730} w={488} h={488} />
+          <Painting tex={both} x={mix(1400, 798, k(t, s.compare + 0.2, 0.8))} y={730} w={488} h={488} depth={close ? 4.5 : 3.2} />
         </>
       )}
 
-      {home && <Painting tex={tex} x={PX} y={mix(520, PY, drop)} w={PW} h={PH} z={mix(300, Z_ART, drop)} />}
+      {home && <Painting tex={tex} x={PX} y={mix(180, PY, drop)} w={PW} h={PH} z={mix(300, Z_ART, drop)} />}
 
       <Person who="meera" x={compare ? mix(215, 190, k(t, s.compare, 0.5)) : mX} t={t} act={meera} z={130} />
       {t >= s.nisha && <Person who="nisha" x={compare ? 890 : nE.x} t={t} act={compare ? { mouth: "smile", look: -0.3, lookY: -0.7, prop: "roll" } : nisha} z={110} />}
@@ -198,7 +198,7 @@ const Room: React.FC<{ tex: THREE.Texture[]; t: number }> = ({ tex, t }) => {
 // Wall Decores studio: measure, sketch, paint.
 const Studio: React.FC<{ tex: THREE.Texture[]; t: number }> = ({ tex, t }) => {
   const a = s.studio;
-  const W = 760, H = 434, X = 540, Y = 920;
+  const W = 640, H = 640, X = 540, Y = 880;
   const measure = k(t, a + 0.3, 0.9), sketch = k(t, a + 1.3, 1.1, io), paint = k(t, a + 2.4, 2.6, io);
   const rows = 4;
   const row = Math.min(rows - 1, Math.floor(paint * rows)), f = paint * rows - row;
@@ -211,8 +211,8 @@ const Studio: React.FC<{ tex: THREE.Texture[]; t: number }> = ({ tex, t }) => {
       <Cam x={Math.sin((t - a) * 0.5) * 120} y={0} z={DIST - 180 * k(t, a, 5, io)} />
       <ambientLight intensity={1.9} />
       <directionalLight position={[mix(-900, 500, k(t, a, 5.4, Easing.linear)), 500, 420]} intensity={1.9} color="#fff1dc" />
-      <Box x={540} y={960} w={1500} h={2400} color="#4B3B2E" z={-320} order={0} />
-      <Box x={540} y={1900} w={1500} h={460} color="#33271F" z={-300} order={0} />
+      <Box x={540} y={960} w={1500} h={2400} color="#2F3E3D" z={-320} order={0} />
+      <Box x={540} y={1900} w={1500} h={460} color="#22302F" z={-300} order={0} />
       {/* easel */}
       {[-1, 1].map((d) => <Box key={d} x={X + d * 250} y={1330} w={30} h={900} color="#A97B4F" rot={d * 0.17} z={-140} />)}
       <Box x={X} y={Y + H / 2 + 22} w={W + 70} h={34} color="#C29262" z={-40} order={4} />
@@ -220,7 +220,7 @@ const Studio: React.FC<{ tex: THREE.Texture[]; t: number }> = ({ tex, t }) => {
       <Box x={X} y={Y} w={W} h={H} color="#F1EADB" z={-62} order={2} />
       {Array.from({ length: 6 }, (_, i) => {
         const w = k(sketch, i * 0.12, 0.4, Easing.linear);
-        return w > 0 ? <Box key={i} x={X - 300 + 300 * w} y={Y + 170 - i * 66} w={600 * w} h={5} color="#8d8273" rot={0.1 + i * 0.03} z={-60} order={3} /> : null;
+        return w > 0 ? <Box key={i} x={X - 260 + 260 * w} y={Y + 240 - i * 96} w={520 * w} h={5} color="#8d8273" rot={0.1 + i * 0.03} z={-60} order={3} /> : null;
       })}
       {/* paint arrives stroke by stroke, row by row */}
       {paint > 0 && (
@@ -260,19 +260,18 @@ const Caption: React.FC<{ t: number }> = ({ t }) => {
   const i = T.lines.findIndex((l) => t >= l.at - 0.1 && t < l.at + l.dur + 0.45);
   if (i < 0) return null;
   const l = T.lines[i];
-  const dark = l.who === "artist";
-  const colour = { meera: "#A32F4B", nisha: "#3E434F", arjun: "#1F575E", artist: "#E9C58B" }[l.who];
+  const colour = { meera: "#FFD5DE", nisha: "#EFEAF7", arjun: "#C4F0EA", artist: "#FFDFA8" }[l.who];
   const o = k(t, l.at - 0.1, 0.2) * (1 - k(t, l.at + l.dur + 0.25, 0.2));
   return (
-    <div style={{ position: "absolute", top: dark ? 360 : 400, left: 90, width: 900, textAlign: "center", opacity: o, transform: `translateY(${(1 - k(t, l.at - 0.1, 0.35)) * 16}px)` }}>
+    <div style={{ position: "absolute", top: 250, left: 90, width: 900, textAlign: "center", opacity: o, transform: `translateY(${(1 - k(t, l.at - 0.1, 0.35)) * 16}px)` }}>
       <div style={{ fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 30, letterSpacing: 2, color: colour, marginBottom: 14 }}>{l.name}</div>
-      <div style={{ fontFamily: "Cormorant Garamond, serif", fontStyle: "italic", fontWeight: 600, fontSize: 72, lineHeight: 1.12, textWrap: "balance", color: dark ? "#FFF8EA" : "#2B2014" }}>{l.text}</div>
+      <div style={{ fontFamily: "Cormorant Garamond, serif", fontStyle: "italic", fontWeight: 600, fontSize: 72, lineHeight: 1.12, textWrap: "balance", color: "#FFF8EA", textShadow: "0 2px 16px rgba(60,20,0,.45)" }}>{l.text}</div>
     </div>
   );
 };
 
 const Tag: React.FC<{ x: number; o: number; text: string }> = ({ x, o, text }) => (
-  <div style={{ position: "absolute", top: 1045, left: x - 200, width: 400, textAlign: "center", opacity: o, fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 34, color: "#2B2014" }}>{text}</div>
+  <div style={{ position: "absolute", top: 1000, left: x - 200, width: 400, textAlign: "center", opacity: o, fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 34, color: "#FFF8EA", textShadow: "0 2px 12px rgba(60,20,0,.55)" }}>{text}</div>
 );
 
 export const Meet3D: React.FC = () => {
@@ -282,7 +281,7 @@ export const Meet3D: React.FC = () => {
   const tags = k(t, s.compare + 1.0, 0.3) * (1 - k(t, s.studio - 0.25, 0.2));
   const cta = k(t, s.cta, 0.4);
   return (
-    <AbsoluteFill style={{ backgroundColor: "#e8cf98" }}>
+    <AbsoluteFill style={{ backgroundColor: "#b8663a" }}>
       {tex && (
         <ThreeCanvas width={1080} height={1920} flat camera={{ fov: (2 * Math.atan(960 / DIST) * 180) / Math.PI, position: [0, 0, DIST], near: 10, far: 9000 }}>
           {studio ? <Studio tex={tex} t={t} /> : <Room tex={tex} t={t} />}
@@ -292,7 +291,7 @@ export const Meet3D: React.FC = () => {
       <Tag x={282} o={tags} text={t >= 17.2 ? "Print, close up" : "Print"} />
       <Tag x={798} o={tags} text={t >= 17.2 ? "Paint, close up" : "Hand painted"} />
       {cta > 0 && (
-        <div style={{ position: "absolute", top: 370, left: 90, width: 900, textAlign: "center", opacity: cta, color: "#2B2014" }}>
+        <div style={{ position: "absolute", top: 140, left: 90, width: 900, textAlign: "center", opacity: cta, color: "#FFF8EA", textShadow: "0 2px 16px rgba(60,20,0,.45)" }}>
           <div style={{ fontFamily: "Cormorant Garamond, serif", fontStyle: "italic", fontWeight: 600, fontSize: 80, lineHeight: 1.12, textWrap: "balance" }}>What can we do with your wall?</div>
           <div style={{ fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 36, marginTop: 30 }}>Send us a photo.</div>
           <div style={{ fontFamily: "Inter, sans-serif", fontWeight: 500, fontSize: 30, marginTop: 16 }}>Wall Decores · @wall_decores_artisan</div>

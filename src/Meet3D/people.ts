@@ -30,7 +30,7 @@ export const drawPerson = (canvas: HTMLCanvasElement, who: string, act: Act, t: 
   const local = (x: number, y: number) => [CW / 2 + x * S, FOOT + y * S] as const;
   if (act.prop === "swatches") {
     const [x, y] = local(-118, sh + 60);
-    ["#14707A", "#2F8F5B", "#E8A08A", "#D9A441"].forEach((c, i) => {
+    ["#1E7F86", "#D9622B", "#E89A7B", "#6E8B3D"].forEach((c, i) => {
       ctx.save(); ctx.translate(x, y); ctx.rotate(-0.75 + i * 0.3);
       ctx.fillStyle = c; ctx.strokeStyle = "#2a2226"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(-17, -112, 34, 116, 7); ctx.fill(); ctx.stroke(); ctx.restore();

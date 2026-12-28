@@ -1,11 +1,17 @@
 {
- "Aoede/meera1": {
-  "error": "TypeError: string indices must be integers, not 'str'"
- },
  "Aoede/meera2": {
-  "error": "TypeError: string indices must be integers, not 'str'"
+  "bytes": 76880,
+  "s": 3.6,
+  "attempts": 1
+ },
+ "Aoede/meera1": {
+  "bytes": 103280,
+  "s": 3.8,
+  "attempts": 1
  },
  "Aoede/meera3": {
-  "error": "TypeError: string indices must be integers, not 'str'"
+  "bytes": 106160,
+  "s": 4.2,
+  "attempts": 1
  }
 }

@@ -1,0 +1,95 @@
+{
+ "total": 36.5,
+ "s": {
+  "hook": 0,
+  "nisha": 3.6,
+  "arjun": 9.18,
+  "print": 12.78,
+  "compare": 15.58,
+  "studio": 21.58,
+  "home": 26.98,
+  "cta": 31.58
+ },
+ "lines": [
+  {
+   "who": "meera",
+   "name": "മീര",
+   "at": 0.3,
+   "from": 0,
+   "dur": 1.95,
+   "text": "ഈ ചുമരിൽ നമുക്ക് എന്ത് ചെയ്യാം?",
+   "file": "meet/ml/meera1.wav",
+   "env": "meera1"
+  },
+  {
+   "who": "nisha",
+   "name": "നിഷ, ആർക്കിടെക്റ്റ്",
+   "at": 4.6,
+   "from": 0,
+   "dur": 4.28,
+   "text": "വരുന്നവർ ആദ്യം കാണുന്നത് ഈ ചുമരാണ്. ഇവിടെ ഒരൊറ്റ ഫോക്കസ് വേണം.",
+   "file": "meet/ml/nisha.wav",
+   "env": "nisha"
+  },
+  {
+   "who": "arjun",
+   "name": "അർജുൻ, ഇന്റീരിയർ ഡിസൈനർ",
+   "at": 9.78,
+   "from": 0,
+   "dur": 2.23,
+   "text": "അത് ഈ മുറിയുടെ നിറങ്ങളോട് ചേരുകയും വേണം.",
+   "file": "meet/ml/arjun1.wav",
+   "env": "arjun1"
+  },
+  {
+   "who": "meera",
+   "name": "മീര",
+   "at": 13.28,
+   "from": 0,
+   "dur": 1.29,
+   "text": "ഒരു പ്രിന്റ് വെച്ചാലോ?",
+   "file": "meet/ml/meera2.wav",
+   "env": "meera2"
+  },
+  {
+   "who": "arjun",
+   "name": "അർജുൻ",
+   "at": 16.38,
+   "from": 0,
+   "dur": 2.91,
+   "text": "പ്രിന്റ് പരന്നതാണ്. പെയിന്റിന് ആഴമുണ്ട്.",
+   "file": "meet/ml/arjun2.wav",
+   "env": "arjun2"
+  },
+  {
+   "who": "artist",
+   "name": "വാൾ ഡെക്കോർസ്",
+   "at": 22.28,
+   "from": 0,
+   "dur": 3.11,
+   "text": "നിങ്ങളുടെ ചുമരിനായി, ഞങ്ങൾ അത് കൈകൊണ്ട് വരയ്ക്കുന്നു.",
+   "file": "meet/ml/artist.wav",
+   "env": "artist"
+  },
+  {
+   "who": "meera",
+   "name": "മീര",
+   "at": 27.98,
+   "from": 0,
+   "dur": 2.03,
+   "text": "ഇപ്പോഴാണ് ഇത് എന്റെ വീടായി തോന്നുന്നത്.",
+   "file": "meet/ml/meera3.wav",
+   "env": "meera3"
+  },
+  {
+   "who": "cta",
+   "name": "",
+   "at": 31.78,
+   "from": 0,
+   "dur": 3.92,
+   "text": "നിങ്ങളുടെ ചുമരിൽ നമുക്ക് എന്ത് ചെയ്യാം? ഒരു ഫോട്ടോ അയയ്ക്കൂ.",
+   "file": "meet/ml/cta.wav",
+   "env": "cta"
+  }
+ ]
+}

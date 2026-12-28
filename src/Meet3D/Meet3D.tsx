@@ -4,12 +4,20 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import "../Reel/fonts";
-import T from "./timing.json";
-import ENV from "./env.json";
+import TEN from "./timing.json";
+import TML from "./timing-ml.json";
+import ENV_EN from "./env.json";
+import ENV_ML from "./env-ml.json";
 import { Act, CH, CW, FOOT, drawPerson } from "./people";
 
 // "What can we do with this wall?" — client, architect and interior designer. 1080x1920 @ 30fps.
 export const M_FPS = 30;
+const ML = process.env.REMOTION_LANG === "ml";
+const T = ML ? TML : TEN;
+const ENV = ML ? ENV_ML : ENV_EN;
+const say = (en: string, ml: string) => (ML ? ml : en);
+const HEAD = ML ? "Manjari, sans-serif" : "Cormorant Garamond, serif";
+const SANS = ML ? "Manjari, sans-serif" : "Inter, sans-serif";
 export const M_FRAMES = Math.round(T.total * M_FPS);
 const DIST = 3000, Z_ART = -60;
 const s = T.s;
@@ -27,6 +35,10 @@ const FILES = ["meet/room3.jpg", "meet/heliconia.jpg", "meet/heliconia_n.png"];
 const useTex = () => {
   const [tex, setTex] = useState<THREE.Texture[] | null>(null);
   const [h] = useState(() => delayRender("textures"));
+  const [fh] = useState(() => delayRender("fonts"));
+  useEffect(() => {
+    Promise.all([["400", "Regular"], ["700", "Bold"]].map(([w, n]) => new FontFace("Manjari", `url(${staticFile(`room-ml/fonts/Manjari-${n}.ttf`)})`, { weight: w }).load().then((f) => document.fonts.add(f)))).then(() => continueRender(fh));
+  }, [fh]);
   useEffect(() => {
     const l = new THREE.TextureLoader();
     Promise.all(FILES.map((f) => l.loadAsync(staticFile(f)))).then((list) => {
@@ -115,7 +127,7 @@ const speaking = (t: number, who: string) => T.lines.find((l) => l.who === who &
 const mouth = (t: number, who: string, rest = "smile") => {
   const l = speaking(t, who);
   if (!l) return rest;
-  const env = (ENV as Record<string, number[]>)[who];
+  const env = (ENV as Record<string, number[]>)[(l as { env?: string }).env ?? who];
   const open = l.file && env ? env[Math.min(env.length - 1, Math.floor((l.from + t - l.at) * 30))] ?? 0 : Math.abs(Math.sin(t * 13)) * (0.45 + 0.4 * Math.abs(Math.sin(t * 5.3)));
   return { open, wide: 0.5 + 0.3 * Math.sin(t * 7), talking: true };
 };
@@ -135,28 +147,28 @@ const Room: React.FC<{ tex: THREE.Texture[]; t: number }> = ({ tex, t }) => {
   let meera: Act = { mouth: mouth(t, "meera"), look: 0.6 };
   if (t < s.nisha) meera = { ...meera, gesture: t < 0.3 || t > 2.5 ? "think" : "shrug", brows: "up", look: Math.sin(t * 1.3) * 0.4, lookY: -0.8 };
   else if (t >= s.print && t < s.compare) meera = { ...meera, gesture: "phone", look: 0.2, lookY: speaking(t, "meera") ? -0.2 : 0.6 };
-  else if (home) meera = { mouth: mouth(t, "meera", "grin"), eyes: speaking(t, "meera") || t > s.cta ? "happy" : "normal", lookY: -0.6, gesture: t > s.cta ? "wave" : t > 27.4 ? "clap" : null };
+  else if (home) meera = { mouth: mouth(t, "meera", "grin"), eyes: speaking(t, "meera") || t > s.cta ? "happy" : "normal", lookY: -0.6, gesture: t > s.cta ? "wave" : t > s.home + 1 ? "clap" : null };
 
   // ---- Nisha ----
   const nE = enter(t, s.nisha, 1400, 855);
   let nisha: Act = { mouth: mouth(t, "nisha"), look: -0.7, prop: "roll" };
   if (speaking(t, "nisha")) nisha = { ...nisha, gesture: null, handR: [150, -440], handL: [-95, -200], lookY: -0.5 };
   if (nE.walking) Object.assign(nisha, { pose: "walk", walk: nE.phase });
-  if (home) nisha = { mouth: "smile", look: -0.6, lookY: -0.5, gesture: t > 28.6 ? "thumbsUp" : null, prop: "roll" };
+  if (home) nisha = { mouth: "smile", look: -0.6, lookY: -0.5, gesture: t > s.home + 2.2 ? "thumbsUp" : null, prop: "roll" };
 
   // ---- Arjun ----
   const aE = enter(t, s.arjun, -340, 440);
   let arjunX = t < s.print ? aE.x : mix(440, 545, k(t, s.print, 0.8, io));
   let arjun: Act = { mouth: mouth(t, "arjun"), look: speaking(t, "arjun") ? 0 : -0.6, handL: [-118, -262], prop: "swatches" };
   if (aE.walking) Object.assign(arjun, { pose: "walk", walk: aE.phase, handL: undefined });
-  if (compare) { arjun = { mouth: mouth(t, "arjun"), gesture: null, handL: t < 17.6 ? [-165, -440] : undefined, handR: t < 17.6 ? undefined : [165, -440], lookY: -0.6, look: t < 17.6 ? -0.6 : 0.6 }; }
-  if (home) { arjunX = 545; arjun = { mouth: "grin", look: 0, lookY: -0.8, gesture: t > 29 ? "clap" : null }; }
+  if (compare) { arjun = { mouth: mouth(t, "arjun"), gesture: null, handL: t < s.compare + 3 ? [-165, -440] : undefined, handR: t < s.compare + 3 ? undefined : [165, -440], lookY: -0.6, look: t < s.compare + 3 ? -0.6 : 0.6 }; }
+  if (home) { arjunX = 545; arjun = { mouth: "grin", look: 0, lookY: -0.8, gesture: t > s.home + 2.6 ? "clap" : null }; }
   if (compare) arjunX = 540;
 
   const drop = k(t, s.home + 0.1, 0.8);
   // second half of the comparison: move in close on the same patch of both
   const macro = useMemo(() => tex.map((x) => { const c = x.clone(); c.repeat.set(0.34, 0.34); c.offset.set(0.22, 0.4); c.needsUpdate = true; return c; }), [tex]);
-  const close = compare && t >= 17.2;
+  const close = compare && t >= s.compare + 2.6;
   const both = close ? macro : tex;
   return (
     <>
@@ -265,14 +277,14 @@ const Caption: React.FC<{ t: number }> = ({ t }) => {
   const o = k(t, l.at - 0.1, 0.2) * (1 - k(t, l.at + l.dur + 0.25, 0.2));
   return (
     <div style={{ position: "absolute", top: 250, left: 90, width: 900, textAlign: "center", opacity: o, transform: `translateY(${(1 - k(t, l.at - 0.1, 0.35)) * 16}px)` }}>
-      <div style={{ fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 30, letterSpacing: 2, color: colour, marginBottom: 14 }}>{l.name}</div>
-      <div style={{ fontFamily: "Cormorant Garamond, serif", fontStyle: "italic", fontWeight: 600, fontSize: 72, lineHeight: 1.12, textWrap: "balance", color: dark ? "#FFF8EA" : "#2B2014" }}>{l.text}</div>
+      <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, letterSpacing: ML ? 0 : 2, color: colour, marginBottom: 14 }}>{l.name}</div>
+      <div style={{ fontFamily: HEAD, fontStyle: ML ? "normal" : "italic", fontWeight: ML ? 700 : 600, fontSize: ML ? 56 : 72, lineHeight: ML ? 1.35 : 1.12, textWrap: "balance", color: dark ? "#FFF8EA" : "#2B2014" }}>{l.text}</div>
     </div>
   );
 };
 
 const Tag: React.FC<{ x: number; o: number; text: string }> = ({ x, o, text }) => (
-  <div style={{ position: "absolute", top: 1070, left: x - 200, width: 400, textAlign: "center", opacity: o, fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 34, color: "#FFF8EA", textShadow: "0 2px 12px rgba(20,30,10,.7)" }}>{text}</div>
+  <div style={{ position: "absolute", top: 1070, left: x - 200, width: 400, textAlign: "center", opacity: o, fontFamily: SANS, fontWeight: 600, fontSize: 34, color: "#FFF8EA", textShadow: "0 2px 12px rgba(20,30,10,.7)" }}>{text}</div>
 );
 
 export const Meet3D: React.FC = () => {
@@ -289,13 +301,13 @@ export const Meet3D: React.FC = () => {
         </ThreeCanvas>
       )}
       <Caption t={t} />
-      <Tag x={294} o={tags} text={t >= 17.2 ? "Print, close up" : "Print"} />
-      <Tag x={786} o={tags} text={t >= 17.2 ? "Paint, close up" : "Hand painted"} />
+      <Tag x={294} o={tags} text={t >= s.compare + 2.6 ? say("Print, close up", "പ്രിന്റ്, അടുത്ത്") : say("Print", "പ്രിന്റ്")} />
+      <Tag x={786} o={tags} text={t >= s.compare + 2.6 ? say("Paint, close up", "പെയിന്റ്, അടുത്ത്") : say("Hand painted", "കൈകൊണ്ട് വരച്ചത്")} />
       {cta > 0 && (
         <div style={{ position: "absolute", top: 105, left: 90, width: 900, textAlign: "center", opacity: cta, color: "#2B2014" }}>
-          <div style={{ fontFamily: "Cormorant Garamond, serif", fontStyle: "italic", fontWeight: 600, fontSize: 80, lineHeight: 1.12, textWrap: "balance" }}>What can we do with your wall?</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontWeight: 600, fontSize: 36, marginTop: 30 }}>Send us a photo.</div>
-          <div style={{ fontFamily: "Inter, sans-serif", fontWeight: 500, fontSize: 30, marginTop: 16 }}>Wall Decores · @wall_decores_artisan</div>
+          <div style={{ fontFamily: HEAD, fontStyle: ML ? "normal" : "italic", fontWeight: ML ? 700 : 600, fontSize: ML ? 62 : 80, lineHeight: ML ? 1.35 : 1.12, textWrap: "balance" }}>{say("What can we do with your wall?", "നിങ്ങളുടെ ചുമരിൽ നമുക്ക് എന്ത് ചെയ്യാം?")}</div>
+          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 36, marginTop: 30 }}>{say("Send us a photo.", "ഒരു ഫോട്ടോ അയയ്ക്കൂ.")}</div>
+          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 30, marginTop: 16 }}>Wall Decores · @wall_decores_artisan</div>
         </div>
       )}
     </AbsoluteFill>

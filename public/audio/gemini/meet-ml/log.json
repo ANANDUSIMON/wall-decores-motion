@@ -1,0 +1,12 @@
+{
+ "Charon/artist": {
+  "bytes": 176720,
+  "s": 3.8,
+  "attempts": 1
+ },
+ "Charon/cta": {
+  "bytes": 199760,
+  "s": 3.9,
+  "attempts": 1
+ }
+}

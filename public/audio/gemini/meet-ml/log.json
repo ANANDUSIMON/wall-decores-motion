@@ -1,12 +1,12 @@
 {
- "Puck/arjun1": {
-  "bytes": 117200,
-  "s": 3.5,
+ "Charon/artist": {
+  "bytes": 176720,
+  "s": 3.8,
   "attempts": 1
  },
- "Puck/arjun2": {
-  "bytes": 158000,
-  "s": 3.7,
+ "Charon/cta": {
+  "bytes": 199760,
+  "s": 3.9,
   "attempts": 1
  }
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { LaterReel, LR_FPS, LR_FRAMES, LR_H, LR_W } from './LaterReel/LaterReel';
+import { Story3D, S3_FPS, S3_FRAMES, S3_H, S3_W } from './Story3D/Story3D';
 import { FindArt, FA_FPS, FA_FRAMES, FA_H, FA_W } from './findart/FindArt';
 import { RadialPaint, RP_FPS, RP_FRAMES, RP_H, RP_W } from './radial/RadialPaint';
 import { VoxTalk, VT_FPS, VT_FRAMES, VT_H, VT_W } from './voxtalk/VoxTalk';
@@ -55,6 +56,8 @@ import { CarMountainDrive, FPS as CMD_FPS, WIDTH as CMD_W, HEIGHT as CMD_H, DURA
  */
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="Story3D" component={Story3D} durationInFrames={S3_FRAMES} fps={S3_FPS} width={S3_W} height={S3_H} />
+
     <Composition id="LaterReel" component={LaterReel} durationInFrames={LR_FRAMES} fps={LR_FPS} width={LR_W} height={LR_H} />
 
     <Composition
